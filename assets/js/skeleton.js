@@ -95,6 +95,8 @@ function renderGroups(){
 function selectBone(group,bone,index){
  selectedGroup=group;selectedBone=bone;
  $("#boneNumber").textContent=String(index+1).padStart(2,"0")+" / "+String(individualBones(group).length).padStart(2,"0");
+ const quick=$("#boneQuickInfo");
+ if(quick){quick.hidden=false;$("#quickBoneTitle").textContent=bone[0];$("#quickBoneDescription").textContent=bone[4];}
  $("#boneTitle").textContent=bone[0];
  $("#boneDescription").textContent=bone[4];
  $("#boneType").textContent=boneTypes[bone[2]]||bone[2];
@@ -109,6 +111,7 @@ function selectBone(group,bone,index){
  if(window.matchMedia("(max-width:760px)").matches)$("#boneTitle").scrollIntoView({behavior:"smooth",block:"nearest"});
 }
 $("#boneSearch").addEventListener("input",renderGroups);
+$("#quickBoneDetails")?.addEventListener("click",()=>$("#boneTitle").scrollIntoView({behavior:"smooth",block:"center"}));
 $$(".filter-button").forEach(button=>button.addEventListener("click",()=>{filter=button.dataset.filter;$$(".filter-button").forEach(b=>b.classList.toggle("active",b===button));renderGroups();}));
 renderGroups();
 
@@ -135,7 +138,63 @@ async function loadModel(){
   if(muscles)muscles.visible=false;
   $("#skeletonLoading").hidden=true;
   const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
-  renderer.domElement.addEventListener("click",event=>{const rect=renderer.domElement.getBoundingClientRect();pointer.x=(event.clientX-rect.left)/rect.width*2-1;pointer.y=-(event.clientY-rect.top)/rect.height*2+1;raycaster.setFromCamera(pointer,camera);const hit=raycaster.intersectObject(model,true).find(x=>x.object.isMesh);if(!hit)return;let node=hit.object;const name=()=>String(node?.name||"").toLowerCase().replace(/[^a-z0-9]/g,"");while(node&&node!==model){const n=name();const group=DATA.boneGroups.find(g=>g.bones.some(b=>b[1].toLowerCase().replace(/[^a-z0-9]/g,"")===n));if(group){const expanded=individualBones(group);const index=expanded.findIndex(b=>b[1].toLowerCase().replace(/[^a-z0-9]/g,"")===n);if(index>=0)selectBone(group,expanded[index],index);break;}node=node.parent;}});
+  let downPoint=null;
+  const normalizeName=value=>String(value||"").toLowerCase().replace(/left|right|_l$|_r$/g,"").replace(/[^a-z0-9]/g,"");
+  function identifyBone(object,point){
+   const names=[];let node=object;
+   while(node&&node!==model){if(node.name)names.push(String(node.name));node=node.parent;}
+   const combined=names.join(" ").toLowerCase();
+   const normalized=normalizeName(combined);
+   const rules=[
+    [/femur|thigh/, "femur"],[/tibia|shin/, "tibia"],[/fibula/, "fibula"],[/patella|kneecap/, "patella"],
+    [/humerus|upperarm/, "humerus"],[/radius|forearmradius/, "radius"],[/ulna/, "ulna"],
+    [/clavicle|collarbone/, "clavicle"],[/scapula|shoulderblade/, "scapula"],
+    [/sternum|breastbone/, "sternum"],[/rib/, "ribs"],[/sacrum/, "sacrum"],[/coccyx/, "coccyx"],
+    [/cervical|atlas|axis|vertebrac[1-7]/, "cervical"],[/thoracic|vertebrat/, "thoracic"],[/lumbar|vertebral/, "lumbar"],
+    [/carpal|scaphoid|lunate|triquetrum|pisiform|trapezium|trapezoid|capitate|hamate/, "carpals"],
+    [/metacarp/, "metacarpals"],[/metatars/, "metatarsals"],[/phalange|finger|toe/, "hand_phalanges"],
+    [/tarsal|calcaneus|talus|navicular|cuboid|cuneiform/, "tarsals"],
+    [/mandible|maxilla|zygomatic|nasal|lacrimal|palatine|vomer|concha/, "face"],
+    [/frontal|parietal|temporal|occipital|sphenoid|ethmoid|cranium|skull/, "cranium"],
+    [/hyoid/, "hyoid"],[/hipbone|pelvis|ilium|ischium|pubis/, "pelvis"]
+   ];
+   let groupId=null;
+   for(const [pattern,id] of rules){if(pattern.test(normalized)){groupId=id;break;}}
+   if(groupId){
+    const group=DATA.boneGroups.find(g=>g.id===groupId);
+    if(group){
+     const bones=individualBones(group);
+     const side=/left|_l\b|\.l\b/.test(combined)?"چپ":/right|_r\b|\.r\b/.test(combined)?"راست":null;
+     let index=bones.findIndex(b=>normalizeName(b[1])===normalized||normalized.includes(normalizeName(b[1])));
+     if(index<0&&side)index=bones.findIndex(b=>b[0].includes(side));
+     if(index<0)index=0;
+     return {group,bone:bones[index],index,approximate:false};
+    }
+   }
+   const box=new THREE.Box3().setFromObject(model),height=Math.max(box.max.y-box.min.y,.001);
+   const y=(point.y-box.min.y)/height,x=Math.abs(point.x);
+   const id=y>.86?"cranium":y>.77?"cervical":y>.53?(x>.18?"humerus":"ribs"):y>.42?"pelvis":y>.22?(x>.2?"radius":"femur"):"tibia";
+   const group=DATA.boneGroups.find(g=>g.id===id);
+   if(!group)return null;
+   return {group,bone:individualBones(group)[0],index:0,approximate:true};
+  }
+  const canvas=renderer.domElement;
+  canvas.addEventListener("pointerdown",event=>{downPoint={x:event.clientX,y:event.clientY};},{passive:true});
+  canvas.addEventListener("pointerup",event=>{
+   if(!downPoint||Math.hypot(event.clientX-downPoint.x,event.clientY-downPoint.y)>9){downPoint=null;return;}
+   downPoint=null;
+   const rect=canvas.getBoundingClientRect();
+   pointer.x=(event.clientX-rect.left)/rect.width*2-1;
+   pointer.y=-(event.clientY-rect.top)/rect.height*2+1;
+   raycaster.setFromCamera(pointer,camera);
+   const hit=raycaster.intersectObject(model,true).find(item=>item.object.isMesh&&item.object.visible);
+   if(!hit)return;
+   const selected=identifyBone(hit.object,hit.point);
+   if(selected){
+    selectBone(selected.group,selected.bone,selected.index);
+    if(selected.approximate)$("#quickBoneDescription").textContent="مدل سه‌بعدی نام دقیق این قطعه را مشخص نکرد؛ این انتخاب بر اساس ناحیهٔ لمس‌شده تقریبی است. برای دیدن استخوان دقیق، از فهرست استخوان‌ها انتخاب کن. "+selected.bone[4];
+   }
+  },{passive:true});
   const animate=()=>{frameId=requestAnimationFrame(animate);controls.update();renderer.render(scene,camera);};animate();
   const resize=()=>{if(!renderer||!camera)return;const w=Math.max(stage.clientWidth,1),h=Math.max(stage.clientHeight,1);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);};
   if("ResizeObserver"in window){resizeObserver=new ResizeObserver(resize);resizeObserver.observe(stage);}else window.addEventListener("resize",resize,{passive:true});

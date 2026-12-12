@@ -292,3 +292,14 @@ a:focus-visible,
 .skeleton-promo-icon{width:52px;height:52px;display:grid;place-items:center;border-radius:15px;background:#63e0c11a;color:var(--accent);font-size:30px}
 .skeleton-promo h2{font-size:19px;margin:5px 0}.skeleton-promo p{font-size:11px;color:var(--muted);margin:0;line-height:2}
 @media(max-width:700px){.skeleton-promo{grid-template-columns:auto 1fr}.skeleton-promo .button{grid-column:1/-1;justify-content:center}.skeleton-promo h2{font-size:16px}}
+
+/* Bone tap detail and cartilage reference */
+.bone-quick-info{position:absolute;z-index:4;top:12px;inset-inline:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;border:1px solid #63e0c17a;border-radius:13px;background:rgba(7,22,32,.94);box-shadow:0 12px 34px #0005;backdrop-filter:blur(14px);color:#eaf3f3}
+.bone-quick-info[hidden]{display:none}
+.bone-quick-info>div{min-width:0}
+.quick-info-kicker{display:block;font-size:9px;color:#63e0c1;margin-bottom:3px}
+.bone-quick-info strong{display:block;font-size:13px}
+.bone-quick-info p{font-size:10px;line-height:1.8;color:#b9cdd1;margin:3px 0 0;max-width:520px}
+.bone-quick-info button{flex:none;border:1px solid #63e0c177;border-radius:9px;padding:8px 10px;background:#63e0c11a;color:#8df0d5;font:inherit;font-size:10px;cursor:pointer}
+.cartilage-grid .support-card{border-top:3px solid #69c9d9}
+@media(max-width:650px){.bone-quick-info{align-items:flex-start;flex-direction:column;gap:7px;padding:10px 12px}.bone-quick-info p{font-size:9px}.bone-quick-info button{align-self:flex-start}}
