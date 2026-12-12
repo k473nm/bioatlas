@@ -80,7 +80,8 @@ function renderGroups(){
   button.append(main,count,arrow);
   const body=document.createElement("div");body.className="bone-group-body";body.hidden=true;
   const desc=document.createElement("p");desc.className="bone-group-description";desc.textContent=group.desc;body.append(desc);
-  const bones=individualBones(group);\n  bones.forEach((bone,index)=>{
+  const bones=individualBones(group);
+  bones.forEach((bone,index)=>{
    const b=document.createElement("button");b.type="button";b.className="bone-item";b.addEventListener("click",()=>selectBone(group,bone,index));
    const label=document.createElement("span");label.className="bone-item-label";const fa=document.createElement("b");fa.textContent=bone[0];const en=document.createElement("small");en.textContent=bone[1];label.append(fa,en);
    const meta=document.createElement("span");meta.className="bone-item-meta";meta.textContent=bone[3]+" عدد · "+bone[2];
