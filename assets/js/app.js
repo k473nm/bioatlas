@@ -219,6 +219,7 @@ async function loadAnatomy() {
     loading = false;
   }
 }
+if ($("#viewerStage")) {
 $$("[data-layer]").forEach(input => input.addEventListener("change", updateLayers));
 $("#resetView").addEventListener("click", () => {
   if (!camera || !controls) return;
@@ -235,4 +236,5 @@ $("#fullscreenView").addEventListener("click", async () => {
 $("#retryModel").addEventListener("click", loadAnatomy);
 if ("requestIdleCallback" in window) requestIdleCallback(loadAnatomy, { timeout: 1200 });
 else window.addEventListener("load", loadAnatomy, { once: true });
+}
 window.addEventListener("beforeunload", cleanup);
