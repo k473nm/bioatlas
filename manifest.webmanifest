@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "BioAtlas",
-  "short_name": "BioAtlas",
+  "name": "bioatlas",
+  "short_name": "bioatlas",
   "description": "BioAtlas — Interactive Biology Atlas",
   "lang": "fa",
   "dir": "rtl",
