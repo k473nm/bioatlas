@@ -156,6 +156,10 @@ async function loadAnatomy() {
       return "default";
     };
     anatomyRoot.traverse(object => {
+      const objectName = (object.name || "").toLowerCase();
+      if (/penis|genital|scrot|testis|testicle|reproductive|external genital/.test(objectName)) object.visible = false;
+    });
+    anatomyRoot.traverse(object => {
       if (!object.isMesh || !object.material) return;
       let node = object, category = "default";
       while (node) {
@@ -174,6 +178,69 @@ async function loadAnatomy() {
       });
       object.material = Array.isArray(object.material) ? tinted : tinted[0];
     });
+
+    const detailCatalog = [
+      [/skull|cranium/,"جمجمه","استخوان‌بندی","جمجمه از استخوان‌هایی تشکیل شده که از مغز محافظت می‌کنند و چارچوب صورت را می‌سازند.",["از مغز در برابر ضربه محافظت می‌کند.","استخوان‌های جمجمه در بیشتر بخش‌ها با درزهای محکم به هم متصل‌اند."]],
+      [/vertebr|spine|spinal column/,"ستون مهره‌ها","استخوان‌بندی","ستون مهره‌ها محور نگهدارندهٔ تنه است و از مهره‌هایی تشکیل می‌شود که طناب نخاعی را محافظت می‌کنند.",["در حفظ وضعیت بدن نقش دارد.","به خم‌شدن و چرخش تنه کمک می‌کند."]],
+      [/rib|sternum/,"قفسهٔ سینه","استخوان‌بندی","دنده‌ها و جناغ، قفسهٔ سینه را می‌سازند و از قلب و شش‌ها محافظت می‌کنند.",["حرکت قفسهٔ سینه در تنفس نقش دارد.","بیشتر دنده‌ها از راه غضروف به جناغ متصل می‌شوند."]],
+      [/pelvis|hip bone/,"لگن","استخوان‌بندی","لگن حلقه‌ای استخوانی در پایین تنه است که وزن بالاتنه را منتقل و از اندام‌های درون لگن محافظت می‌کند.",["مفصل ران در دو سوی لگن قرار دارد.","از استخوان‌های لگنی و استخوان خاجی تشکیل می‌شود."]],
+      [/femur/,"استخوان ران","استخوان‌بندی","استخوان ران، استخوان بلند بخش بالایی پا است و در مفصل ران و زانو شرکت می‌کند.",["از استخوان‌های بسیار محکم بدن است.","عضلات زیادی به آن متصل می‌شوند."]],
+      [/tibia/,"درشت‌نی","استخوان‌بندی","درشت‌نی استخوان بزرگ‌تر ساق پا است و بخش مهمی از وزن بدن را تحمل می‌کند.",["در سمت داخلی ساق قرار دارد.","در تشکیل مفصل زانو و مچ پا مشارکت دارد."]],
+      [/fibula/,"نازک‌نی","استخوان‌بندی","نازک‌نی در سمت خارجی ساق قرار دارد و به پایداری مچ پا و اتصال عضلات کمک می‌کند.",["نسبت به درشت‌نی بار وزنی کمتری تحمل می‌کند.","در کنار درشت‌نی قرار گرفته است."]],
+      [/humerus/,"استخوان بازو","استخوان‌بندی","استخوان بازو بین شانه و آرنج قرار دارد و در حرکت اندام فوقانی نقش دارد.",["در مفصل شانه و آرنج شرکت می‌کند.","عضلات متعددی به آن متصل‌اند."]],
+      [/radius/,"زند زبرین","استخوان‌بندی","یکی از دو استخوان ساعد است که در سمت شست قرار دارد و در چرخش ساعد مشارکت می‌کند.",["در حرکت چرخشی کف دست نقش دارد.","در مفصل مچ دست شرکت می‌کند."]],
+      [/ulna/,"زند زیرین","استخوان‌بندی","یکی از دو استخوان ساعد است و در تشکیل مفصل آرنج نقش مهمی دارد.",["در سمت انگشت کوچک قرار دارد.","با استخوان بازو مفصل می‌شود."]],
+      [/patella/,"کشکک زانو","استخوان‌بندی","کشکک استخوان کوچکی در جلوی زانو است که از مفصل محافظت می‌کند و بازده مکانیکی عضلهٔ چهارسر را افزایش می‌دهد.",["درون زردپی عضلهٔ چهارسر قرار دارد.","به باز و صاف‌شدن زانو کمک می‌کند."]],
+      [/heart|cardiac/,"قلب","دستگاه گردش خون","قلب اندامی عضلانی و توخالی است که با انقباض منظم، خون را در رگ‌ها به جریان می‌اندازد.",["چهار حفره دارد: دو دهلیز و دو بطن.","دریچه‌ها از برگشت خون جلوگیری می‌کنند."]],
+      [/lung|pulmon/,"شش‌ها","دستگاه تنفس","شش‌ها اندام‌های اصلی تبادل گاز هستند. در کیسه‌های هوایی، اکسیژن وارد خون و کربن‌دی‌اکسید از خون خارج می‌شود.",["شش راست معمولاً سه لوب دارد.","شش چپ به دلیل جایگاه قلب کمی کوچک‌تر است."]],
+      [/brain|cerebr/,"مغز","دستگاه عصبی","مغز مرکز اصلی پردازش اطلاعات عصبی است و در حرکت، حافظه، یادگیری و تنظیم فعالیت‌های بدن نقش دارد.",["مخ، مخچه و ساقهٔ مغز از بخش‌های مهم آن هستند.","از راه نخاع و اعصاب با بدن ارتباط دارد."]],
+      [/liver/,"کبد","دستگاه گوارش","کبد در سوخت‌وساز مواد غذایی، ذخیرهٔ انرژی و ساخت صفرا نقش دارد.",["در تنظیم مواد موجود در خون نقش دارد.","صفرا به هضم چربی‌ها کمک می‌کند."]],
+      [/kidney|renal/,"کلیه","دستگاه دفع","کلیه‌ها خون را پالایش می‌کنند و با ساخت ادرار به تنظیم آب و نمک‌های بدن کمک می‌کنند.",["واحد ساختاری و عملکردی کلیه نفرون است.","کلیه‌ها در دو سوی ستون مهره‌ها قرار دارند."]],
+      [/stomach|gastric/,"معده","دستگاه گوارش","معده غذا را موقتاً نگه می‌دارد، با حرکات عضلانی مخلوط می‌کند و با شیرهٔ معده به گوارش آن کمک می‌کند.",["محیط اسیدی معده در گوارش پروتئین‌ها نقش دارد.","غذا به‌تدریج وارد رودهٔ باریک می‌شود."]],
+      [/intestin|colon|bowel/,"روده‌ها","دستگاه گوارش","رودهٔ باریک بخش عمدهٔ جذب مواد غذایی را انجام می‌دهد و رودهٔ بزرگ در جذب آب نقش دارد.",["رودهٔ باریک شامل دوازدهه، تهی‌روده و درازروده است.","میکروارگانیسم‌های مفید در رودهٔ بزرگ زندگی می‌کنند."]],
+      [/muscl|biceps|triceps|deltoid|quadriceps|gluteal/,"عضلهٔ اسکلتی","دستگاه حرکتی","عضلات اسکلتی با انقباض و از راه زردپی‌ها به استخوان نیرو وارد می‌کنند و حرکت ارادی را ممکن می‌سازند.",["برای انقباض به انرژی شیمیایی سلول نیاز دارند.","بسیاری از عضلات به صورت گروه‌های هماهنگ کار می‌کنند."]],
+      [/arter|aorta/,"سرخرگ","دستگاه گردش خون","سرخرگ‌ها خون را از قلب به سوی اندام‌ها می‌برند. دیوارهٔ آن‌ها نسبتاً ضخیم و کشسان است.",["همهٔ سرخرگ‌ها خون پر اکسیژن حمل نمی‌کنند؛ سرخرگ ششی استثناست.","سرخرگ‌ها به شاخه‌های باریک‌تر تقسیم می‌شوند."]],
+      [/vein|venous/,"سیاهرگ","دستگاه گردش خون","سیاهرگ‌ها خون را از بافت‌ها به قلب بازمی‌گردانند. بسیاری از آن‌ها دریچه‌هایی دارند.",["همهٔ سیاهرگ‌ها خون کم‌اکسیژن ندارند؛ سیاهرگ‌های ششی استثنا هستند.","حرکت عضلات به بازگشت خون کمک می‌کند."]],
+      [/nerve|neural|spinal cord/,"عصب","دستگاه عصبی","عصب دسته‌ای از رشته‌های عصبی است که پیام‌ها را میان دستگاه عصبی مرکزی و اندام‌های بدن منتقل می‌کند.",["برخی پیام‌ها حسی و برخی حرکتی‌اند.","نخاع بخشی از دستگاه عصبی مرکزی است."]],
+      [/cartilage/,"غضروف","بافت همبند","غضروف بافت همبند انعطاف‌پذیری است که در سطح مفصل‌ها، بینی، گوش و بخش‌هایی از دستگاه تنفس دیده می‌شود.",["غضروف مفصلی اصطکاک را کاهش می‌دهد.","غضروف رگ خونی مستقیم ندارد."]],
+      [/tendon/,"زردپی (تاندون)","دستگاه حرکتی","زردپی بافت همبند محکمی است که معمولاً عضله را به استخوان متصل می‌کند.",["زردپی با رباط تفاوت دارد.","نیروی عضله را به استخوان منتقل می‌کند."]],
+      [/ligament/,"رباط","دستگاه حرکتی","رباط معمولاً استخوان را به استخوان متصل می‌کند و به پایداری مفصل کمک می‌کند.",["رباط صلیبی و جانبی از رباط‌های مهم زانو هستند.","کشیدگی رباط می‌تواند باعث پیچ‌خوردگی مفصل شود."]],
+      [/skin|epiderm|dermis/,"پوست","دستگاه پوششی","پوست پوشش بیرونی بدن است و از بدن در برابر عوامل محیطی محافظت می‌کند؛ همچنین در تنظیم دما و دریافت محرک‌های حسی نقش دارد.",["پوست از روپوست و درم تشکیل شده است.","غدد عرق و گیرنده‌های حسی در پوست وجود دارند."]]
+    ];
+    let selectedMesh = null, oldGlow = [];
+    function inspectMesh(mesh) {
+      if (selectedMesh) {
+        const previous = Array.isArray(selectedMesh.material) ? selectedMesh.material : [selectedMesh.material];
+        previous.forEach((mat, i) => { if (mat.emissive) mat.emissive.setHex(oldGlow[i] || 0); });
+      }
+      selectedMesh = mesh;
+      const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+      oldGlow = mats.map(mat => mat.emissive ? mat.emissive.getHex() : 0);
+      mats.forEach(mat => { if (mat.emissive) mat.emissive.setHex(0x20bfa9); });
+      let node = mesh, names = [];
+      while (node && node !== anatomyRoot) { if (node.name) names.push(node.name.replaceAll("_", " ")); node = node.parent; }
+      const rawName = names.join(" / ");
+      const info = detailCatalog.find(item => item[0].test(rawName));
+      $("#detailTitle").textContent = info ? info[1] : (names[0] || "ساختار آناتومیکی");
+      $("#detailDescription").textContent = info ? info[3] : "این بخش یکی از اجزای مدل آناتومی بدن است. با روشن و خاموش کردن لایه‌ها و چرخاندن مدل، جایگاه و ارتباط آن را با ساختارهای اطراف بررسی کن.";
+      const facts = $("#detailFacts");
+      facts.replaceChildren();
+      const rows = [["دسته‌بندی", info ? info[2] : "مدل سه‌بعدی"], ...(info ? info[4].map((v,i)=>[i ? "نکتهٔ تکمیلی" : "نکتهٔ آموزشی",v]) : [["راهنمای بررسی","مدل را بچرخان و لایه‌های دیگر را نیز امتحان کن."]])];
+      rows.forEach(([label,value]) => { const row=document.createElement("div"), b=document.createElement("b"), span=document.createElement("span"); b.textContent=label; span.textContent=value; row.append(b,span); facts.append(row); });
+      setStatus("ساختار انتخاب‌شده: " + (rawName || "بخش آناتومی"));
+    }
+    const bounds = new THREE.Box3().setFromObject(anatomyRoot);
+    const size = bounds.getSize(new THREE.Vector3());
+    const center = bounds.getCenter(new THREE.Vector3());
+    const coverShape = new THREE.Shape();
+    const coverW = size.x * 0.19, coverH = size.y * 0.105;
+    coverShape.moveTo(-coverW*.42, coverH*.5); coverShape.lineTo(coverW*.42, coverH*.5);
+    coverShape.lineTo(coverW*.29, -coverH*.5); coverShape.lineTo(-coverW*.29, -coverH*.5); coverShape.closePath();
+    const modestyCover = new THREE.Mesh(new THREE.ShapeGeometry(coverShape), new THREE.MeshBasicMaterial({color: root.dataset.theme === "light" ? 0x285e62 : 0x173f4a, side: THREE.DoubleSide, depthTest: true}));
+    modestyCover.name = "educational-modesty-cover";
+    modestyCover.position.set(center.x, bounds.min.y + size.y*.445, bounds.max.z + size.z*.012);
+    modestyCover.renderOrder = 20;
+    anatomyRoot.add(modestyCover);
     updateLayers();
     $("#viewerLoading").hidden = true;
     setStatus("مدل سه‌بعدی آماده است • برای انتخاب ساختار روی مدل کلیک کن");
@@ -186,7 +253,7 @@ async function loadAnatomy() {
       pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
       const hit = raycaster.intersectObject(anatomyRoot, true).find(item => item.object.isMesh);
-      if (hit) setStatus("ساختار انتخاب‌شده: " + (hit.object.name || "بخش آناتومی").replaceAll("_", " "));
+      if (hit) inspectMesh(hit.object);
     });
     const animate = () => {
       frameId = requestAnimationFrame(animate);
