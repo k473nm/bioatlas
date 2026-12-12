@@ -303,3 +303,96 @@ a:focus-visible,
 .bone-quick-info button{flex:none;border:1px solid #63e0c177;border-radius:9px;padding:8px 10px;background:#63e0c11a;color:#8df0d5;font:inherit;font-size:10px;cursor:pointer}
 .cartilage-grid .support-card{border-top:3px solid #69c9d9}
 @media(max-width:650px){.bone-quick-info{align-items:flex-start;flex-direction:column;gap:7px;padding:10px 12px}.bone-quick-info p{font-size:9px}.bone-quick-info button{align-self:flex-start}}
+
+
+/* -------------------------------------------------------
+   BioAtlas color system — consistent contrast in both themes
+   ------------------------------------------------------- */
+:root {
+  color-scheme: dark;
+  --bg: #07191b;
+  --surface: #0e292b;
+  --surface-2: #153638;
+  --text: #edf8f5;
+  --muted: #adc4bf;
+  --line: rgba(157, 198, 187, .2);
+  --accent: #63d9b7;
+  --accent-2: #83baff;
+  --warm: #f1c879;
+  --content: 1160px;
+}
+html[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f3f8f5;
+  --surface: #ffffff;
+  --surface-2: #e9f2ed;
+  --text: #17342f;
+  --muted: #526e65;
+  --line: rgba(36, 83, 69, .17);
+  --accent: #087d65;
+  --accent-2: #286da3;
+  --warm: #956318;
+}
+body {
+  background:
+    radial-gradient(ellipse at 8% 12%, rgba(45, 133, 111, .13), transparent 34%),
+    var(--bg);
+  color: var(--text);
+}
+.site-header {
+  background: rgba(7, 25, 27, .94);
+  border-bottom-color: var(--line);
+}
+html[data-theme="light"] body {
+  background:
+    radial-gradient(ellipse at 8% 12%, rgba(77, 174, 142, .10), transparent 36%),
+    var(--bg);
+}
+html[data-theme="light"] .site-header {
+  background: rgba(248, 252, 249, .95);
+}
+html[data-theme="light"] .button-primary {
+  color: #ffffff;
+}
+html[data-theme="light"] .skip-link {
+  color: #ffffff;
+}
+html[data-theme="light"] .viewer-stage {
+  background: radial-gradient(ellipse at 50% 42%, #e2f0e9 0, #cfe2d9 44%, #eff6f1 80%);
+}
+html[data-theme="light"] .viewer-loading,
+html[data-theme="light"] .viewer-fallback {
+  color: var(--text);
+}
+html[data-theme="light"] .bone-quick-info {
+  background: rgba(246, 251, 248, .96);
+  color: var(--text);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+}
+html[data-theme="light"] .bone-quick-info p { color: var(--muted); }
+html[data-theme="light"] .bone-quick-info button {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, white);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+}
+html[data-theme="light"] .site-footer { background: #e7f0eb; }
+html[data-theme="light"] .support-card,
+html[data-theme="light"] .condition-card,
+html[data-theme="light"] .skeleton-view-card,
+html[data-theme="light"] .skeleton-detail-card,
+html[data-theme="light"] .viewer-panel,
+html[data-theme="light"] .viewer-sidebar {
+  border-color: var(--line);
+}
+:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--accent) 72%, white);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
