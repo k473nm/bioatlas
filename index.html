@@ -4,6 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#08131d">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icons/icon.svg">
   <meta name="description" content="زیست‌نگار؛ اطلس تعاملی زیست‌شناسی با آموزش مفصل‌ها، رباط‌ها، آسیب‌های مفصلی و پوکی استخوان.">
   <title>زیست‌نگار | BioAtlas</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -111,5 +117,12 @@
     <div><h3>منابع علمی و مدل‌ها</h3><ul><li><a href="https://www.niams.nih.gov/health-topics/osteoarthritis" target="_blank" rel="noreferrer">NIAMS — آرتروز</a></li><li><a href="https://www.niams.nih.gov/health-topics/osteoporosis" target="_blank" rel="noreferrer">NIAMS — پوکی استخوان و عوامل خطر</a></li><li><a href="https://health.nih.gov/health-topics-a-z/bone-health" target="_blank" rel="noreferrer">NIH — سلامت استخوان و کلسیم</a></li><li><a href="https://www.orthoinfo.org/staying-healthy/bone-health/bone-health-basics/" target="_blank" rel="noreferrer">AAOS — مواد معدنی استخوان، کلسیم و فسفر</a></li><li><a href="https://medlineplus.gov/sprainsandstrains.html" target="_blank" rel="noreferrer">MedlinePlus — پیچ‌خوردگی</a></li><li><a href="https://github.com/MervinR07/open-anatomy-3d" target="_blank" rel="noreferrer">Open Anatomy 3D — مدل سه‌بعدی</a></li></ul></div>
     <div><h3>درباره پروژه و اعتبار مدل</h3><p>این وب‌سایت با هدف آموزش عمومی تهیه شده و جایگزین منابع درسی رسمی یا نظر متخصص سلامت نیست.</p><p class="model-attribution">اعتبار مدل: Anatomy: BodyParts3D © DBCLS (CC BY 4.0)؛ اندام‌های اختصاصی مدل زنانه: Human Reference Atlas / HuBMAP (CC BY 4.0)؛ پیکره زنانه: MakeHuman (CC0). اصلاح و آماده‌سازی: Open Anatomy 3D.</p><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">متن مجوز CC BY 4.0</a><span class="footer-copy">© 2026 BioAtlas</span></div>
   </div></footer>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(error => console.warn("PWA registration failed:", error));
+  });
+}
+</script>
 </body>
 </html>

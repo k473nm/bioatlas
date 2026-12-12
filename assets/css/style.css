@@ -238,14 +238,3 @@ a:focus-visible,
 .food-columns{display:grid;grid-template-columns:1fr 1fr;gap:22px;width:100%}.food-group{min-width:0}.food-group h4{margin:0 0 12px;color:var(--accent);font-size:14px}.food-group .food-list{grid-template-columns:repeat(2,minmax(0,1fr))}
 .ligament-research{padding-top:25px;padding-bottom:70px}.ligament-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.ligament-card{padding:23px;border:1px solid var(--line);border-radius:16px;background:var(--surface);min-width:0}.ligament-index{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#63e0c11c;color:var(--accent);font-weight:900}.ligament-card h3{margin:15px 0 8px;font-size:18px}.ligament-card p{color:var(--muted);font-size:12px;line-height:2}.ligament-card small{display:block;border-top:1px solid var(--line);padding-top:12px;color:var(--accent-2);font-size:10px;line-height:1.9}.ligament-function{margin-top:16px;padding:17px 20px;border:1px solid var(--line);border-radius:13px;background:var(--surface-2)}.ligament-function b{color:var(--accent)}.ligament-function p{margin:5px 0 0;color:var(--muted);font-size:12px;line-height:2}
 @media(max-width:700px){.food-columns{grid-template-columns:1fr}.ligament-grid{grid-template-columns:1fr}.lab-page-intro{padding-top:25px}}
-
-.anatomy-detail{margin-top:20px;padding:18px;border:1px solid var(--line);border-radius:15px;background:var(--surface-2);min-width:0}
-.anatomy-detail h3{font-size:18px;margin:9px 0;color:var(--text)}
-.anatomy-detail>p{font-size:12px;line-height:2.1;color:var(--muted);margin:0}
-.detail-facts{display:grid;gap:8px;margin-top:13px}
-.detail-facts>div{padding:10px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--line);display:grid;gap:4px}
-.detail-facts b{font-size:10px;color:var(--accent)}
-.detail-facts span{font-size:11px;line-height:1.9;color:var(--text)}
-.viewer-stage canvas{cursor:crosshair}
-@media(min-width:901px){.viewer-layout{grid-template-columns:minmax(0,1fr) 310px;align-items:start}.viewer-sidebar{position:sticky;top:88px;max-height:calc(100vh - 105px);overflow:auto}}
-@media(max-width:700px){.anatomy-detail{margin-top:15px}.anatomy-detail h3{font-size:16px}}
