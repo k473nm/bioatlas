@@ -131,10 +131,48 @@ async function loadAnatomy() {
     });
     anatomyRoot = gltf.scene;
     scene.add(anatomyRoot);
+    const anatomyPalette = {
+      skin: 0xd99b7c, bone: 0xe9dfc4, muscle: 0xb94f5b,
+      artery: 0xd94e58, vein: 0x477fc7, nerve: 0xe5c65d,
+      heart: 0xb83f50, liver: 0x8d5948, lung: 0xc97883,
+      brain: 0xd99aa8, kidney: 0x9b5263, cartilage: 0x79c6b3,
+      tendon: 0xd7c8a4, default: 0x91b8bd
+    };
+    const classifyPart = name => {
+      const n = name.toLowerCase().replaceAll("_", " ");
+      if (/skin|epiderm|dermis/.test(n)) return "skin";
+      if (/bone|skeleton|skull|femur|tibia|fibula|humer|vertebr|rib|pelvis|patella/.test(n)) return "bone";
+      if (/muscl/.test(n)) return "muscle";
+      if (/arter|aorta/.test(n)) return "artery";
+      if (/vein|venous/.test(n)) return "vein";
+      if (/nerve|neural|spinal cord/.test(n)) return "nerve";
+      if (/heart|cardiac/.test(n)) return "heart";
+      if (/liver/.test(n)) return "liver";
+      if (/lung|pulmon/.test(n)) return "lung";
+      if (/brain|cerebr/.test(n)) return "brain";
+      if (/kidney|renal/.test(n)) return "kidney";
+      if (/cartilage/.test(n)) return "cartilage";
+      if (/tendon|ligament/.test(n)) return "tendon";
+      return "default";
+    };
     anatomyRoot.traverse(object => {
       if (!object.isMesh || !object.material) return;
+      let node = object, category = "default";
+      while (node) {
+        const candidate = classifyPart(node.name || "");
+        if (candidate !== "default") { category = candidate; break; }
+        node = node.parent;
+      }
       const materials = Array.isArray(object.material) ? object.material : [object.material];
-      materials.forEach(material => { material.needsUpdate = true; });
+      const tinted = materials.map(material => {
+        const copy = material.clone();
+        if (copy.color) copy.color.setHex(anatomyPalette[category]);
+        copy.roughness = Math.max(copy.roughness ?? 0.65, 0.48);
+        copy.metalness = Math.min(copy.metalness ?? 0, 0.08);
+        copy.needsUpdate = true;
+        return copy;
+      });
+      object.material = Array.isArray(object.material) ? tinted : tinted[0];
     });
     updateLayers();
     $("#viewerLoading").hidden = true;
