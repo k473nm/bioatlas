@@ -6,7 +6,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 const root = document.documentElement;
-let renderer, scene, camera, controls, anatomyRoot, frameId, resizeObserver;
+let renderer, scene, camera, controls, anatomyRoot, frameId, resizeObserver, resizeHandler;
 let loading = false;
 const themeButton = $("#themeToggle");
 const menuButton = $("#menuToggle");
@@ -61,6 +61,10 @@ function setStatus(message) { $("#modelStatus").textContent = message; }
 function cleanup() {
   if (frameId) cancelAnimationFrame(frameId);
   if (resizeObserver) resizeObserver.disconnect();
+  if (resizeHandler) {
+    window.removeEventListener("resize", resizeHandler);
+    resizeHandler = null;
+  }
   if (controls) controls.dispose();
   if (renderer) {
     renderer.dispose();
@@ -89,12 +93,19 @@ async function loadAnatomy() {
     const height = Math.max(1, stage.clientHeight);
     camera = new THREE.PerspectiveCamera(35, width / height, 0.1, 100);
     camera.position.set(0, 1.15, 4.5);
-    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance" });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
+    const isSmallScreen = window.matchMedia("(max-width: 700px)").matches;
+    renderer = new THREE.WebGLRenderer({
+      antialias: !isSmallScreen,
+      alpha: false,
+      powerPreference: isSmallScreen ? "low-power" : "high-performance"
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isSmallScreen ? 1.2 : 1.6));
     renderer.setSize(width, height);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.15;
+    renderer.domElement.setAttribute("aria-label", "مدل تعاملی سه‌بعدی آناتومی بدن انسان");
+    renderer.domElement.setAttribute("role", "img");
     stage.prepend(renderer.domElement);
     scene.add(new THREE.HemisphereLight(0xd8f5ef, 0x314454, 2));
     const key = new THREE.DirectionalLight(0xffffff, 2.4);
@@ -144,15 +155,21 @@ async function loadAnatomy() {
       renderer.render(scene, camera);
     };
     animate();
-    resizeObserver = new ResizeObserver(() => {
+    resizeHandler = () => {
       if (!renderer || !camera) return;
       const w = Math.max(1, stage.clientWidth);
       const h = Math.max(1, stage.clientHeight);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h, false);
-    });
-    resizeObserver.observe(stage);
+    };
+
+    if ("ResizeObserver" in window) {
+      resizeObserver = new ResizeObserver(resizeHandler);
+      resizeObserver.observe(stage);
+    } else {
+      window.addEventListener("resize", resizeHandler, { passive: true });
+    }
   } catch (error) {
     console.error("BioAtlas 3D model error:", error);
     cleanup();
