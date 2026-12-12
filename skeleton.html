@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="fa" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#08131d">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-touch-icon" href="assets/icons/icon.svg">
+  <link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css?v=7">
+  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+  <script type="module" src="assets/js/skeleton.js?v=1"></script>
+  <title>اطلس دستگاه اسکلتی | زیست‌نگار</title>
+  <meta name="description" content="اطلس تعاملی دستگاه اسکلتی انسان؛ بررسی استخوان‌ها، مفصل‌ها، رباط‌ها، تاندون‌ها و ماهیچه‌ها.">
+</head>
+<body>
+<a class="skip-link" href="#main">رفتن به محتوای اصلی</a>
+<header class="site-header">
+  <a class="brand" href="index.html"><span class="brand-mark">B<span>+</span></span><span><strong>زیست‌نگار</strong><small>BIOLOGY INTERACTIVE ATLAS</small></span></a>
+  <button class="menu-toggle" id="menuToggle" aria-label="باز کردن منو" aria-expanded="false">☰</button>
+  <nav class="main-nav" id="mainNav" aria-label="ناوبری اصلی">
+    <a href="index.html">صفحهٔ اصلی</a><a href="anatomy.html">آناتومی سه‌بعدی</a><a class="active" href="skeleton.html">دستگاه اسکلتی</a><a href="index.html#topics">موضوعات تحقیق</a>
+  </nav>
+  <button class="theme-toggle" id="themeToggle" type="button" aria-label="تغییر پوسته"><span class="theme-icon">☼</span><span class="theme-label">حالت روشن</span></button>
+</header>
+<main id="main">
+  <section class="lab-page-intro section-wrap">
+    <a class="back-link" href="index.html">← بازگشت به صفحهٔ اصلی</a>
+    <span class="eyebrow">BIOATLAS / SKELETAL SYSTEM</span>
+    <h1>اطلس تعاملی دستگاه اسکلتی</h1>
+    <p>از استخوان‌های جمجمه تا بندهای انگشتان؛ ساختار اسکلت را بررسی کن، هر بخش را انتخاب کن و نام، تعداد، نوع و نقش آن را یاد بگیر.</p>
+  </section>
+  <section class="section-wrap skeleton-overview">
+    <div class="skeleton-stat"><strong>۲۰۶</strong><span>استخوان در اسکلت معمول بزرگسال</span></div>
+    <div class="skeleton-stat"><strong>۸۰</strong><span>استخوان محوری</span></div>
+    <div class="skeleton-stat"><strong>۱۲۶</strong><span>استخوان ضمیمه‌ای</span></div>
+    <div class="skeleton-stat"><strong>۵</strong><span>گروه اصلی بر اساس شکل</span></div>
+  </section>
+  <section class="section-wrap skeleton-workspace">
+    <div class="skeleton-view-card">
+      <div class="skeleton-card-head"><div><span class="eyebrow">۳D EXPLORER</span><h2>مدل سه‌بعدی بدن</h2></div><span class="live-dot">مدل تعاملی</span></div>
+      <div class="skeleton-stage" id="skeletonStage">
+        <div class="skeleton-loading" id="skeletonLoading"><span class="loader-ring"></span><b>در حال بارگذاری مدل سه‌بعدی…</b><small>برای چرخاندن مدل، آن را لمس کن و بکش.</small></div>
+        <div class="skeleton-fallback" id="skeletonFallback" hidden>مدل سه‌بعدی بارگذاری نشد؛ فهرست استخوان‌ها و توضیحات همچنان قابل استفاده‌اند.</div>
+      </div>
+      <div class="skeleton-stage-tools">
+        <button type="button" id="showBones" class="tool-chip active">استخوان‌ها</button>
+        <button type="button" id="showMuscles" class="tool-chip">ماهیچه‌ها</button>
+        <button type="button" id="resetSkeleton" class="tool-chip">بازنشانی زاویه</button>
+      </div>
+      <p class="skeleton-hint">مدل را با کشیدن بچرخان و با دو انگشت یا چرخ ماوس بزرگ‌نمایی کن. برای مطالعهٔ دقیق‌تر، استخوان را از فهرست زیر انتخاب کن.</p>
+    </div>
+    <aside class="skeleton-detail-card" aria-live="polite">
+      <span class="eyebrow">BONE PROFILE / پروندهٔ استخوان</span>
+      <div class="detail-number" id="boneNumber">انتخاب نشده</div>
+      <h2 id="boneTitle">یک استخوان را انتخاب کن</h2>
+      <p id="boneDescription">از فهرست استخوان‌ها یا دسته‌بندی‌های پایین انتخاب کن تا اطلاعات علمی آن نمایش داده شود.</p>
+      <div class="bone-facts">
+        <div><span>نوع استخوان</span><b id="boneType">—</b></div>
+        <div><span>تعداد در بدن</span><b id="boneCount">—</b></div>
+        <div><span>بخش اسکلت</span><b id="boneDivision">—</b></div>
+        <div><span>ناحیه</span><b id="boneRegion">—</b></div>
+      </div>
+      <div class="bone-function"><b>نقش و ویژگی</b><p id="boneFunction">پس از انتخاب استخوان، توضیحات تکمیلی اینجا نمایش داده می‌شود.</p></div>
+      <div class="bone-note" id="boneNote">نکتهٔ آموزشی: تعداد ۲۰۶ مربوط به شمارش رایج اسکلت بزرگسال است؛ برخی استخوان‌ها در دوران رشد به هم جوش می‌خورند.</div>
+    </aside>
+  </section>
+
+  <section class="section-wrap skeleton-explorer" id="boneExplorer">
+    <div class="section-heading"><div><span class="eyebrow">INTERACTIVE BONE INDEX / ۰۱</span><h2>کاوش استخوان‌ها</h2></div><p>هر کارت را باز کن تا استخوان‌های تشکیل‌دهندهٔ آن ناحیه را جداگانه ببینی.</p></div>
+    <div class="bone-filter-bar">
+      <input type="search" id="boneSearch" placeholder="جست‌وجوی نام استخوان…" autocomplete="off" aria-label="جست‌وجوی استخوان">
+      <div class="filter-buttons" role="group" aria-label="فیلتر بخش اسکلت"><button class="filter-button active" data-filter="all">همه</button><button class="filter-button" data-filter="axial">اسکلت محوری</button><button class="filter-button" data-filter="appendicular">اسکلت ضمیمه‌ای</button></div>
+    </div>
+    <div class="bone-groups" id="boneGroups"></div>
+  </section>
+
+  <section class="section-wrap skeletal-support" id="joints">
+    <div class="section-heading"><div><span class="eyebrow">JOINTS / ۰۲</span><h2>مفصل‌ها؛ محل اتصال استخوان‌ها</h2></div><p>مفصل‌ها استخوان‌ها را به هم مرتبط می‌کنند و میزان حرکت یا پایداری بخش‌های مختلف بدن را تعیین می‌کنند.</p></div>
+    <div class="support-grid" id="jointCards"></div>
+  </section>
+  <section class="section-wrap skeletal-support" id="tendons">
+    <div class="section-heading"><div><span class="eyebrow">LIGAMENTS & TENDONS / ۰۳</span><h2>رباط و تاندون</h2></div><p>این دو بافت همبند شبیه هم نیستند؛ هرکدام اتصال و وظیفهٔ متفاوتی دارند.</p></div>
+    <div class="tendon-compare">
+      <article class="support-card tendon-card"><span class="support-icon">↗</span><h3>تاندون (زردپی)</h3><p>بافت همبند متراکم و مقاومی است که معمولاً ماهیچه را به استخوان وصل می‌کند و نیروی انقباض ماهیچه را به استخوان انتقال می‌دهد.</p><b>نمونه‌ها</b><ul><li>تاندون آشیل در پشت مچ پا</li><li>تاندون کشککی در جلوی زانو</li><li>تاندون‌های خم‌کننده و بازکنندهٔ انگشتان</li><li>تاندون دوسر بازویی</li></ul></article>
+      <article class="support-card ligament-card"><span class="support-icon">⌁</span><h3>رباط</h3><p>نوارهایی از بافت همبند متراکم هستند که معمولاً استخوان را به استخوان متصل می‌کنند و به پایداری مفصل کمک می‌کنند.</p><b>نمونه‌ها</b><ul><li>رباط صلیبی قدامی و خلفی زانو</li><li>رباط‌های جانبی زانو</li><li>رباط‌های جانبی مچ پا</li><li>رباط‌های شانه و مچ دست</li></ul></article>
+    </div>
+    <div class="research-note"><b>نکته:</b> رباط و تاندون هر دو از بافت همبند متراکم ساخته شده‌اند، اما رباط عمدتاً استخوان را به استخوان و تاندون ماهیچه را به استخوان متصل می‌کند.</div>
+  </section>
+  <section class="section-wrap skeletal-support" id="muscles">
+    <div class="section-heading"><div><span class="eyebrow">MUSCULAR SYSTEM / ۰۴</span><h2>ماهیچه‌ها و حرکت</h2></div><p>دستگاه اسکلتی و ماهیچه‌ای با همکاری هم حرکت، تعادل و حفظ وضعیت بدن را ممکن می‌کنند.</p></div>
+    <div class="support-grid">
+      <article class="support-card"><span class="support-icon">01</span><h3>ماهیچه‌های اسکلتی</h3><p>به استخوان‌ها متصل‌اند و با انقباض خود حرکت ارادی بسیاری از بخش‌های بدن را ایجاد می‌کنند.</p></article>
+      <article class="support-card"><span class="support-icon">02</span><h3>ماهیچه‌های جفت</h3><p>بسیاری از حرکت‌ها با همکاری ماهیچه‌های مخالف انجام می‌شوند؛ یکی منقبض می‌شود و دیگری شل می‌شود.</p></article>
+      <article class="support-card"><span class="support-icon">03</span><h3>اتصال ماهیچه به استخوان</h3><p>نیروی ماهیچه از طریق تاندون به استخوان منتقل می‌شود و استخوان مانند اهرم حرکت می‌کند.</p></article>
+    </div>
+  </section>
+  <section class="section-wrap skeletal-support" id="bone-types">
+    <div class="section-heading"><div><span class="eyebrow">BONE CLASSIFICATION / ۰۵</span><h2>انواع استخوان بر اساس شکل</h2></div><p>شکل استخوان با کارکرد آن ارتباط دارد؛ همهٔ استخوان‌ها صرفاً بر اساس اندازه دسته‌بندی نمی‌شوند.</p></div>
+    <div class="support-grid bone-type-grid">
+      <article class="support-card"><span class="type-shape long-bone-shape"></span><h3>استخوان دراز</h3><p>طول آن از عرض و ضخامتش بیشتر است؛ مانند استخوان ران، بازو و بندهای انگشتان.</p></article>
+      <article class="support-card"><span class="type-shape short-bone-shape"></span><h3>استخوان کوتاه</h3><p>ابعاد آن تقریباً نزدیک به هم است؛ مانند استخوان‌های مچ دست و مچ پا.</p></article>
+      <article class="support-card"><span class="type-shape flat-bone-shape"></span><h3>استخوان پهن</h3><p>نازک و گسترده است و معمولاً از اندام‌های داخلی محافظت می‌کند؛ مانند دنده و کتف.</p></article>
+      <article class="support-card"><span class="type-shape irregular-bone-shape"></span><h3>استخوان نامنظم</h3><p>شکل پیچیده‌ای دارد؛ مانند مهره‌ها و بسیاری از استخوان‌های صورت.</p></article>
+      <article class="support-card"><span class="type-shape sesamoid-bone-shape"></span><h3>استخوان کنجدی</h3><p>درون تاندون تشکیل می‌شود؛ کشکک زانو نمونهٔ شناخته‌شدهٔ آن است.</p></article>
+    </div>
+  </section>
+  <section class="section-wrap skeleton-reference"><p>این اطلس برای آموزش ساخته شده است. شمارش ۲۰۶ استخوان، الگوی رایج اسکلت بزرگسال است و تفاوت‌های طبیعی فردی یا استخوان‌های فرعی را شامل نمی‌شود.</p><div class="reference-links"><a href="https://training.seer.cancer.gov/anatomy/skeletal/divisions/" target="_blank" rel="noreferrer">NCI / SEER — تقسیم‌بندی اسکلت</a><a href="https://openstax.org/books/anatomy-and-physiology-2e/pages/7-1-divisions-of-the-skeletal-system" target="_blank" rel="noreferrer">OpenStax — دستگاه اسکلتی</a><a href="https://www.ncbi.nlm.nih.gov/books/NBK535397/" target="_blank" rel="noreferrer">NCBI Bookshelf — اسکلت ضمیمه‌ای</a></div></section>
+</main>
+<footer class="site-footer"><div class="section-wrap footer-grid"><div><a class="brand footer-brand" href="index.html"><span class="brand-mark">B<span>+</span></span><span><strong>زیست‌نگار</strong><small>BIOATLAS</small></span></a><p>اطلس آموزشی تعاملی بدن انسان.</p></div><div><h3>کاوش بیشتر</h3><ul><li><a href="anatomy.html">آزمایشگاه آناتومی</a></li><li><a href="index.html#topics">موضوعات تحقیق</a></li></ul></div></div></footer>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(error=>console.warn("PWA registration failed:",error)));}</script>
+</body></html>

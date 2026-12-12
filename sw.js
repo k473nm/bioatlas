@@ -1,11 +1,13 @@
-const CACHE_NAME = "bioatlas-shell-v3";
+const CACHE_NAME = "bioatlas-shell-v4";
 const CORE = [
   "./",
   "./index.html",
   "./anatomy.html",
+  "./skeleton.html",
   "./manifest.webmanifest",
   "./assets/css/style.css",
   "./assets/js/app.js",
+  "./assets/js/skeleton.js",
   "./assets/icons/icon.svg"
 ];
 self.addEventListener("install", event => {
