@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "زیست‌نگار | اطلس تعاملی زیست‌شناسی",
-  "short_name": "زیست‌نگار",
-  "description": "اطلس تعاملی زیست‌شناسی و آزمایشگاه آناتومی سه‌بعدی",
+  "name": "BioAtlas",
+  "short_name": "BioAtlas",
+  "description": "BioAtlas — Interactive Biology Atlas",
   "lang": "fa",
   "dir": "rtl",
   "start_url": "./index.html",
@@ -12,6 +12,11 @@
   "background_color": "#08131d",
   "theme_color": "#08131d",
   "icons": [
-    { "src": "assets/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+    {
+      "src": "assets/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
   ]
 }

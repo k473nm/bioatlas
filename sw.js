@@ -1,4 +1,4 @@
-const CACHE_NAME = "bioatlas-shell-v5";
+const CACHE_NAME = "bioatlas-shell-v6";
 const CORE = [
   "./",
   "./index.html",
