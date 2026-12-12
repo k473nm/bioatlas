@@ -241,3 +241,14 @@ a:focus-visible,
 
 /* Food source cards: two-column layout for the revised list. */
 .food-group .food-list{grid-template-columns:repeat(2,minmax(0,1fr));}
+
+.hero-heart{width:230px;height:230px;display:grid;place-items:center;filter:drop-shadow(0 0 28px #ed647755);animation:heartFloat 5s ease-in-out infinite}
+.hero-heart svg{width:100%;height:100%;overflow:visible}.heart-shape{fill:url(#heartGradient);stroke:#ffc0bd;stroke-width:2}.heart-pulse{fill:none;stroke:#fff1e8;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 5px #fff)}
+@keyframes heartFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-9px) scale(1.025)}}
+.anatomy-inspector{margin-top:18px;padding:15px;border:1px solid #aed5d626;border-radius:15px;background:#0b1c28}.anatomy-inspector h3{font-size:15px;margin:5px 0 12px}
+.structure-search{width:100%;padding:10px 12px;border:1px solid #aed5d633;border-radius:10px;background:#132b3b;color:#eaf3f3;font:inherit;font-size:12px}
+.structure-results{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:200px;overflow:auto;margin-top:10px}
+.structure-results button{border:1px solid #aed5d61c;border-radius:8px;padding:8px 6px;background:#132b3b;color:#dcebed;font:inherit;font-size:10px;text-align:right;cursor:pointer}
+.structure-results button:hover{border-color:var(--accent);color:var(--accent)}.structure-detail{margin-top:13px;padding-top:12px;border-top:1px solid #aed5d626}
+.detail-system{font-size:10px;color:var(--accent)}.structure-detail h4{font-size:16px;margin:5px 0}.structure-detail p,.detail-facts{font-size:11px;line-height:2;color:#b8cbd0}.detail-facts{padding-right:18px;margin:8px 0 0}
+@media(max-width:760px){.hero-heart{width:190px;height:190px}.structure-results{max-height:170px}}
