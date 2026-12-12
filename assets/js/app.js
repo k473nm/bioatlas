@@ -6,6 +6,8 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 const root = document.documentElement;
+let renderer, scene, camera, controls, anatomyRoot, frameId, resizeObserver;
+let loading = false;
 const themeButton = $("#themeToggle");
 const menuButton = $("#menuToggle");
 const nav = $("#mainNav");
@@ -53,8 +55,6 @@ $$(".part-tab").forEach(button => button.addEventListener("click", () => {
   $("#partFact").textContent = part[3];
 }));
 
-let renderer, scene, camera, controls, anatomyRoot, frameId, resizeObserver;
-let loading = false;
 const modelUrl = "https://cdn.jsdelivr.net/npm/open-anatomy-3d@0.1.0/models/anatomy-male.glb";
 
 function setStatus(message) { $("#modelStatus").textContent = message; }
