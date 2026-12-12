@@ -12,6 +12,7 @@ const nav = $("#mainNav");
 
 function setTheme(theme) {
   root.dataset.theme = theme;
+  if (scene) scene.background = new THREE.Color(theme === "light" ? 0xdcebe8 : 0x122c3b);
   const light = theme === "light";
   $(".theme-icon").textContent = light ? "☾" : "☼";
   $(".theme-label").textContent = light ? "حالت تاریک" : "حالت روشن";
