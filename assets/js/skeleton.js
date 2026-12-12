@@ -21,6 +21,53 @@ $$(".main-nav a").forEach(a=>a.addEventListener("click",()=>{nav.classList.remov
 const divisionName={axial:"اسکلت محوری",appendicular:"اسکلت ضمیمه‌ای"};
 const boneTypes={"دراز":"استخوان دراز","کوتاه":"استخوان کوتاه","پهن":"استخوان پهن","نامنظم":"استخوان نامنظم","کنجدی":"استخوان کنجدی"};
 let selectedGroup=null,selectedBone=null,filter="all";
+function individualBones(group){
+ const result=[];
+ const add=(label,latin,type,description)=>result.push([label,latin,type,1,description]);
+ for(const bone of group.bones){
+  const [label,latin,type,count,description]=bone;
+  if(group.id==="ribs"){
+   const ranges=latin.includes("True")?[[1,7]]:latin.includes("False")?[[8,10]]:[[11,12]];
+   for(const [start,end] of ranges)for(let n=start;n<=end;n++)for(const side of ["راست","چپ"])add("دندهٔ "+n+" "+side,"Rib "+n+" "+side,type,"از قفسهٔ سینه محافظت می‌کند. "+description);
+   continue;
+  }
+  if(group.id==="hand_phalanges"||group.id==="foot_phalanges"){
+   const isFoot=group.id==="foot_phalanges";
+   const fingers=isFoot?["شست پا","انگشت دوم پا","انگشت سوم پا","انگشت چهارم پا","انگشت کوچک پا"]:["شست","اشاره","میانی","حلقه","کوچک"];
+   const level=latin.startsWith("Proximal")?"نزدیک":latin.startsWith("Middle")?"میانی":"انتهایی";
+   const enLevel=latin.split(" ")[0];
+   fingers.forEach((finger,index)=>{
+    if(level==="میانی"&&index===0)return;
+    for(const side of ["راست","چپ"])add("بند "+level+" "+finger+" "+side,enLevel+" phalanx of "+finger+" "+side,type,"یکی از بندهای انگشت است و در حرکت و گرفتن یا حفظ تعادل نقش دارد. "+description);
+   });
+   continue;
+  }
+  if(group.id==="metacarpals"||group.id==="metatarsals"){
+   const isFoot=group.id==="metatarsals",base=isFoot?"استخوان کف‌پایی ":"استخوان کف‌دستی ",latinBase=isFoot?"Metatarsal ":"Metacarpal ";
+   ["I","II","III","IV","V"].forEach((n)=>["راست","چپ"].forEach(side=>add(base+n+" "+side,latinBase+n+" "+side,type,description)));
+   continue;
+  }
+  if(group.id==="cervical"&&latin==="Cervical vertebrae"){
+   for(let n=3;n<=7;n++)add("مهرهٔ گردنی C"+n,"Cervical vertebra C"+n,type,description);
+   continue;
+  }
+  if(group.id==="thoracic"){
+   for(let n=1;n<=12;n++)add("مهرهٔ سینه‌ای T"+n,"Thoracic vertebra T"+n,type,description);
+   continue;
+  }
+  if(group.id==="lumbar"){
+   for(let n=1;n<=5;n++)add("مهرهٔ کمری L"+n,"Lumbar vertebra L"+n,type,description);
+   continue;
+  }
+  if(count===2){
+   add(label+" راست",latin+" right",type,description);
+   add(label+" چپ",latin+" left",type,description);
+   continue;
+  }
+  add(label,latin,type,description);
+ }
+ return result;
+}
 function renderGroups(){
  const query=$("#boneSearch").value.trim().toLocaleLowerCase("fa");
  const container=$("#boneGroups");container.replaceChildren();
@@ -33,7 +80,7 @@ function renderGroups(){
   button.append(main,count,arrow);
   const body=document.createElement("div");body.className="bone-group-body";body.hidden=true;
   const desc=document.createElement("p");desc.className="bone-group-description";desc.textContent=group.desc;body.append(desc);
-  group.bones.forEach((bone,index)=>{
+  const bones=individualBones(group);\n  bones.forEach((bone,index)=>{
    const b=document.createElement("button");b.type="button";b.className="bone-item";b.addEventListener("click",()=>selectBone(group,bone,index));
    const label=document.createElement("span");label.className="bone-item-label";const fa=document.createElement("b");fa.textContent=bone[0];const en=document.createElement("small");en.textContent=bone[1];label.append(fa,en);
    const meta=document.createElement("span");meta.className="bone-item-meta";meta.textContent=bone[3]+" عدد · "+bone[2];
@@ -46,7 +93,7 @@ function renderGroups(){
 }
 function selectBone(group,bone,index){
  selectedGroup=group;selectedBone=bone;
- $("#boneNumber").textContent=String(index+1).padStart(2,"0")+" / "+String(group.bones.length).padStart(2,"0");
+ $("#boneNumber").textContent=String(index+1).padStart(2,"0")+" / "+String(individualBones(group).length).padStart(2,"0");
  $("#boneTitle").textContent=bone[0];
  $("#boneDescription").textContent=bone[4];
  $("#boneType").textContent=boneTypes[bone[2]]||bone[2];
@@ -87,7 +134,7 @@ async function loadModel(){
   if(muscles)muscles.visible=false;
   $("#skeletonLoading").hidden=true;
   const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
-  renderer.domElement.addEventListener("click",event=>{const rect=renderer.domElement.getBoundingClientRect();pointer.x=(event.clientX-rect.left)/rect.width*2-1;pointer.y=-(event.clientY-rect.top)/rect.height*2+1;raycaster.setFromCamera(pointer,camera);const hit=raycaster.intersectObject(model,true).find(x=>x.object.isMesh);if(!hit)return;let node=hit.object;const name=()=>String(node?.name||"").toLowerCase().replace(/[^a-z0-9]/g,"");while(node&&node!==model){const n=name();const group=DATA.boneGroups.find(g=>g.bones.some(b=>b[1].toLowerCase().replace(/[^a-z0-9]/g,"")===n));if(group){const index=group.bones.findIndex(b=>b[1].toLowerCase().replace(/[^a-z0-9]/g,"")===n);selectBone(group,group.bones[index],index);break;}node=node.parent;}});
+  renderer.domElement.addEventListener("click",event=>{const rect=renderer.domElement.getBoundingClientRect();pointer.x=(event.clientX-rect.left)/rect.width*2-1;pointer.y=-(event.clientY-rect.top)/rect.height*2+1;raycaster.setFromCamera(pointer,camera);const hit=raycaster.intersectObject(model,true).find(x=>x.object.isMesh);if(!hit)return;let node=hit.object;const name=()=>String(node?.name||"").toLowerCase().replace(/[^a-z0-9]/g,"");while(node&&node!==model){const n=name();const group=DATA.boneGroups.find(g=>g.bones.some(b=>b[1].toLowerCase().replace(/[^a-z0-9]/g,"")===n));if(group){const expanded=individualBones(group);const index=expanded.findIndex(b=>b[1].toLowerCase().replace(/[^a-z0-9]/g,"")===n);if(index>=0)selectBone(group,expanded[index],index);break;}node=node.parent;}});
   const animate=()=>{frameId=requestAnimationFrame(animate);controls.update();renderer.render(scene,camera);};animate();
   const resize=()=>{if(!renderer||!camera)return;const w=Math.max(stage.clientWidth,1),h=Math.max(stage.clientHeight,1);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);};
   if("ResizeObserver"in window){resizeObserver=new ResizeObserver(resize);resizeObserver.observe(stage);}else window.addEventListener("resize",resize,{passive:true});
