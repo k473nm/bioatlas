@@ -34,6 +34,7 @@ menuButton.addEventListener("click", () => {
 $$(".main-nav a").forEach(link => link.addEventListener("click", () => {
   nav.classList.remove("open");
   menuButton.setAttribute("aria-expanded", "false");
+  menuButton.setAttribute("aria-label", "باز کردن منو");
 }));
 
 const partContent = {
