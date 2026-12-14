@@ -396,3 +396,15 @@ html[data-theme="light"] .viewer-sidebar {
     transition-duration: .01ms !important;
   }
 }
+
+
+/* Remove distracting underlines from links across the encyclopedia */
+a,
+a:hover,
+a:focus,
+a:focus-visible,
+a:active,
+a:visited {
+  text-decoration: none !important;
+  text-decoration-line: none !important;
+}
