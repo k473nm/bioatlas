@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang='fa' dir='rtl'>
+<head>
+  <meta charset='utf-8'>
+  <meta name='viewport' content='width=device-width, initial-scale=1'>
+  <title>اطلس بدن | BioAtlas</title>
+  <style>
+    body { margin: 0; padding: 14px; background: linear-gradient(135deg, #07111f, #1b1844, #0d3038); color: #eef6ff; font: 15px/1.8 Vazirmatn, Tahoma, sans-serif; }
+    main { max-width: 900px; margin: auto; }
+    .glass { background: #ffffff12; border: 1px solid #ffffff30; border-radius: 22px; padding: 12px; margin-bottom: 12px; backdrop-filter: blur(16px); }
+    button { min-height: 44px; margin: 3px; padding: 0 14px; border: 1px solid #ffffff30; border-radius: 99px; background: #ffffff10; color: inherit; font: inherit; }
+    button.on { background: #2dd4bf; color: #06151b; font-weight: 700; }
+    #view { height: 58vh; touch-action: none; }
+    label { display: flex; align-items: center; gap: 10px; min-height: 40px; }
+    input[type='range'] { flex: 1; accent-color: #2dd4bf; }
+    a { color: #9ff3e6; }
+  </style>
+</head>
+<body>
+<main>
+  <a href='./index.html'>← خانه</a>
+  <h1>اطلس بدن</h1>
+  <div class='glass' id='organs'></div>
+  <div class='glass' id='view'></div>
+  <div class='glass'>
+    <label>مرحلهٔ تشریح <input id='stage' type='range' min='0' value='0'></label>
+    <label>باز کردن اجزا <input id='explode' type='range' min='0' max='100' value='0'></label>
+    <label>بزرگ‌نمایی <input id='zoom' type='range' min='5' max='16' step='0.1' value='9'></label>
+    <label><input id='cut' type='checkbox'> برش نیمه</label>
+    <div id='layers'></div>
+    <p id='info'></p>
+    <small>مدل‌ها طرح‌واره‌اند و شکل و نسبت واقعی اندام را دقیق نشان نمی‌دهند.</small>
+  </div>
+</main>
+
+<script src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'></script>
+<script>
+// Shape helpers: E = ellipsoid, T = tube along points
+const E = (x, y, z, rx, ry, rz) => ({ type: 'e', p: [x, y, z], r: [rx, ry, rz] });
+const T = (radius, points) => ({ type: 't', radius, points });
+
+// Four wall layers shared by the digestive tubes
+const wall = (points, r) => [
+  ['لایهٔ سروزی', '#e8a0a8', 'پوشش نازک بیرونی.', [T(r, points)]],
+  ['لایهٔ ماهیچه‌ای', '#c9535f', 'ماهیچهٔ صاف که غذا را حرکت می‌دهد.', [T(r * 0.82, points)]],
+  ['زیرمخاط', '#f0b47c', 'بافت پیوندی پر از رگ و عصب.', [T(r * 0.62, points)]],
+  ['مخاط', '#ff8fab', 'لایهٔ درونی؛ ترشح و جذب.', [T(r * 0.42, points)]]
+];
+
+const coil = [];
+for (let i = 0; i <= 60; i++) coil.push([Math.sin(i * 0.75) * 1.5, 1.5 - i * 0.05, Math.cos(i * 1.1) * 0.6]);
+
+// Each organ: list of layers from outside to inside
+const ORGANS = {
+  'مغز': [
+    ['پرده‌های مننژ', '#d9c7b8', 'سه پردهٔ محافظ مغز.', [E(0, 0.3, 0, 2.2, 1.7, 1.9)]],
+    ['قشر مخ', '#e79aa6', 'مادهٔ خاکستری؛ تفکر، حس و حرکت ارادی.', [E(-0.95, 0.35, 0, 1.05, 1.55, 1.75), E(0.95, 0.35, 0, 1.05, 1.55, 1.75)]],
+    ['مادهٔ سفید', '#f4ead7', 'رشته‌های عصبی ارتباط‌دهنده.', [E(0, 0.35, 0, 1.45, 1.1, 1.3)]],
+    ['تالاموس', '#9b83ff', 'ایستگاه تقویت و انتقال بیشتر پیام‌های حسی.', [E(-0.3, 0.1, 0, 0.33, 0.4, 0.55), E(0.3, 0.1, 0, 0.33, 0.4, 0.55)]],
+    ['مخچه و ساقهٔ مغز', '#d07a8c', 'تعادل و هماهنگی؛ تنظیم تنفس و ضربان.', [E(0, -1.3, -1, 1.15, 0.65, 0.8), T(0.28, [[0, -0.2, 0], [0, -1.4, -0.1], [0, -2.6, -0.2]])]]
+  ],
+  'قلب': [
+    ['پریکارد', '#d9c3b0', 'کیسهٔ محافظ قلب.', [E(0, -0.2, 0, 1.75, 2.05, 1.45)]],
+    ['میوکارد', '#b83b48', 'ماهیچهٔ قلب.', [E(0, -0.2, 0, 1.55, 1.85, 1.25)]],
+    ['دهلیزها', '#ff8a95', 'خون ورودی به قلب را دریافت می‌کنند.', [E(-0.6, 0.6, 0, 0.55, 0.5, 0.6), E(0.6, 0.6, 0, 0.55, 0.5, 0.6)]],
+    ['بطن‌ها', '#e14d5f', 'خون را به شش‌ها و بدن پمپ می‌کنند.', [E(-0.5, -0.7, 0, 0.45, 0.85, 0.55), E(0.55, -0.7, 0, 0.5, 0.95, 0.6)]],
+    ['رگ‌های بزرگ', '#5b8def', 'آئورت و سرخرگ ششی.', [T(0.3, [[0.2, 0.7, 0], [0.1, 2, 0], [0.8, 2.4, 0], [1.3, 1.6, -0.3]]), T(0.26, [[-0.3, 0.7, 0.4], [-0.5, 1.6, 0.5], [-1.4, 1.9, 0.2]])]]
+  ],
+  'چشم': [
+    ['صلبیه و قرنیه', '#e9eef5', 'پوشش محکم بیرونی؛ قرنیه شفاف است و نور را می‌شکند.', [E(0, 0, 0, 1.9, 1.9, 1.9), E(0, 0, 1.6, 0.8, 0.8, 0.55)]],
+    ['مشیمیه', '#8a4b3b', 'لایهٔ پررگ تغذیه‌کننده.', [E(0, 0, 0, 1.72, 1.72, 1.72)]],
+    ['شبکیه', '#f29e6b', 'گیرنده‌های نور.', [E(0, 0, 0, 1.55, 1.55, 1.55)]],
+    ['عنبیه', '#3fa7a0', 'اندازهٔ مردمک را تنظیم می‌کند.', [T(0.16, [[0.6, 0, 1.5], [0, 0.6, 1.5], [-0.6, 0, 1.5], [0, -0.6, 1.5], [0.6, 0, 1.5]])]],
+    ['عدسی و عصب بینایی', '#ffe08a', 'عدسی تصویر را متمرکز می‌کند و عصب پیام را به مغز می‌برد.', [E(0, 0, 1.15, 0.55, 0.55, 0.3), T(0.27, [[0, 0, -1.5], [0.2, -0.2, -2.8]])]]
+  ],
+  'کلیه': [
+    ['کپسول کلیه', '#b97866', 'پوشش محافظ.', [E(0, 0, 0, 1.45, 2.1, 0.9)]],
+    ['بخش قشری', '#c4574f', 'محل بیشتر گلومرول‌ها.', [E(0, 0, 0, 1.3, 1.92, 0.75)]],
+    ['هرم‌های مرکزی', '#8f2f3b', 'لوله‌های جمع‌کنندهٔ ادرار.', [E(-0.55, 1, 0, 0.45, 0.4, 0.4), E(-0.75, 0, 0, 0.45, 0.4, 0.4), E(-0.55, -1, 0, 0.45, 0.4, 0.4)]],
+    ['لگنچه و میزنای', '#ffd166', 'ادرار را به مثانه می‌برد.', [E(0.25, 0, 0, 0.5, 0.75, 0.3), T(0.17, [[0.4, -0.2, 0], [1.2, -0.9, 0], [1, -3, 0]])]]
+  ],
+  'معده': wall([[-0.3, 2.3, 0], [-0.1, 1.2, 0], [0.9, 0.5, 0], [0.8, -0.8, 0], [-0.4, -1.3, 0], [-1.6, -0.8, 0]], 0.85),
+  'پانکراس': [
+    ['بافت برون‌ریز', '#e8b85f', 'آنزیم‌های گوارشی می‌سازد.', [E(-1.5, -0.2, 0, 0.85, 0.9, 0.55), E(0, 0, 0, 1.3, 0.6, 0.45), E(1.5, 0.25, 0, 1.05, 0.4, 0.35)]],
+    ['مجرای پانکراس', '#57c99b', 'آنزیم‌ها را به دوازدهه می‌رساند.', [T(0.12, [[-2.4, -0.5, 0], [-1, -0.1, 0], [0.5, 0.05, 0], [2.3, 0.3, 0]])]],
+    ['جزایر لانگرهانس', '#8f7bff', 'انسولین و گلوکاگون ترشح می‌کنند.', [E(-1.2, 0.2, 0.2, 0.13, 0.13, 0.13), E(0.2, -0.3, 0.1, 0.13, 0.13, 0.13), E(1.1, 0.4, 0, 0.13, 0.13, 0.13), E(1.9, 0.15, 0.1, 0.13, 0.13, 0.13)]]
+  ],
+  'نخاع': [
+    ['سخت‌شامه', '#cbb8a6', 'پردهٔ بیرونی و محکم.', [T(1.2, [[0, 2.4, 0], [0, -2, 0]])]],
+    ['عنکبوتیه و نرم‌شامه', '#9fd3ef', 'بین این دو مایع مغزی نخاعی جریان دارد.', [T(0.98, [[0, 2.55, 0], [0, -2.15, 0]])]],
+    ['مادهٔ سفید', '#f4ead7', 'مسیرهای عصبی بالارو و پایین‌رو.', [T(0.75, [[0, 2.7, 0], [0, -2.3, 0]])]],
+    ['مادهٔ خاکستری', '#8d8fa8', 'جسم یاخته‌های عصبی؛ پردازش بازتاب‌ها.', [T(0.2, [[-0.32, 2.85, 0.3], [-0.32, -2.45, 0.3]]), T(0.2, [[0.32, 2.85, 0.3], [0.32, -2.45, 0.3]]), T(0.18, [[-0.3, 2.85, -0.3], [-0.3, -2.45, -0.3]]), T(0.18, [[0.3, 2.85, -0.3], [0.3, -2.45, -0.3]])]],
+    ['کانال مرکزی', '#2dd4bf', 'حاوی مایع مغزی نخاعی.', [T(0.09, [[0, 3, 0], [0, -2.6, 0]])]]
+  ],
+  'رودهٔ کوچک': wall(coil, 0.34),
+  'رودهٔ بزرگ': wall([[-1.8, -2, 0], [-2, 0, 0], [-1.7, 1.5, 0], [0, 1.2, 0.3], [1.7, 1.6, 0], [2, 0, 0], [1.6, -1.5, 0], [0.4, -1.7, 0], [0.1, -2.8, 0]], 0.5)
+};
+
+const $ = (id) => document.getElementById(id);
+const view = $('view');
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.localClippingEnabled = true;
+view.appendChild(renderer.domElement);
+
+const light = new THREE.DirectionalLight(0xffffff, 0.8);
+light.position.set(3, 4, 6);
+scene.add(light, new THREE.AmbientLight(0xffffff, 0.45));
+
+const clip = new THREE.Plane(new THREE.Vector3(0, 0, -1), 0);
+let model = new THREE.Group();
+let parts = [];
+
+function mesh(shape, material) {
+  if (shape.type === 'e') {
+    const m = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 28), material);
+    m.position.set(...shape.p);
+    m.scale.set(...shape.r);
+    return m;
+  }
+  const curve = new THREE.CatmullRomCurve3(shape.points.map((p) => new THREE.Vector3(...p)));
+  return new THREE.Mesh(new THREE.TubeGeometry(curve, 200, shape.radius, 20), material);
+}
+
+function load(name) {
+  // Free GPU memory of the previous organ
+  model.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } });
+  scene.remove(model);
+  model = new THREE.Group();
+
+  parts = ORGANS[name].map(([title, color, text, shapes]) => {
+    const material = new THREE.MeshStandardMaterial({ color, roughness: 0.55, side: THREE.DoubleSide });
+    const group = new THREE.Group();
+    shapes.forEach((s) => group.add(mesh(s, material)));
+    model.add(group);
+    return { title, text, group, material };
+  });
+  scene.add(model);
+
+  $('stage').max = parts.length - 1;
+  $('stage').value = 0;
+  $('explode').value = 0;
+  $('layers').innerHTML = '';
+  parts.forEach((part, i) => {
+    const b = document.createElement('button');
+    b.textContent = part.title;
+    b.onclick = () => { $('stage').value = i; update(); };
+    $('layers').appendChild(b);
+  });
+  [...$('organs').children].forEach((b) => b.classList.toggle('on', b.textContent === name));
+  update();
+}
+
+// Layers before the current stage become faint ghosts
+function update() {
+  const stage = Number($('stage').value);
+  const spread = Number($('explode').value) / 100;
+
+  parts.forEach((part, i) => {
+    const ghost = i < stage;
+    part.material.transparent = ghost;
+    part.material.opacity = ghost ? 0.07 : 1;
+    part.material.depthWrite = !ghost;
+    part.material.clippingPlanes = $('cut').checked ? [clip] : [];
+    part.material.needsUpdate = true;
+    part.group.position.x = (i - (parts.length - 1) / 2) * spread * 2.4;
+    $('layers').children[i].classList.toggle('on', i === stage);
+  });
+  $('info').textContent = `${parts[stage].title}: ${parts[stage].text}`;
+}
+
+Object.keys(ORGANS).forEach((name) => {
+  const b = document.createElement('button');
+  b.textContent = name;
+  b.onclick = () => load(name);
+  $('organs').appendChild(b);
+});
+['stage', 'explode', 'cut'].forEach((id) => { $(id).oninput = update; });
+
+// Drag to rotate, tap to identify a part
+let last = null;
+let moved = 0;
+renderer.domElement.onpointerdown = (e) => {
+  last = e;
+  moved = 0;
+  renderer.domElement.setPointerCapture(e.pointerId);
+};
+renderer.domElement.onpointermove = (e) => {
+  if (!last) return;
+  const dx = e.clientX - last.clientX;
+  const dy = e.clientY - last.clientY;
+  moved += Math.abs(dx) + Math.abs(dy);
+  model.rotation.y += dx * 0.01;
+  model.rotation.x += dy * 0.01;
+  last = e;
+};
+renderer.domElement.onpointercancel = () => { last = null; };
+renderer.domElement.onpointerup = (e) => {
+  last = null;
+  if (moved > 6) return;
+  const box = renderer.domElement.getBoundingClientRect();
+  const point = new THREE.Vector2(((e.clientX - box.left) / box.width) * 2 - 1, -((e.clientY - box.top) / box.height) * 2 + 1);
+  const ray = new THREE.Raycaster();
+  ray.setFromCamera(point, camera);
+  const solid = parts.filter((p) => p.material.opacity === 1);
+  const hit = ray.intersectObjects(solid.map((p) => p.group), true)
+    .find((h) => !$('cut').checked || h.point.z <= 0);
+  if (!hit) return;
+  const part = solid.find((p) => p.group === hit.object.parent);
+  $('info').textContent = `${part.title}: ${part.text}`;
+};
+
+let width = 0;
+function animate() {
+  if (view.clientWidth !== width) {
+    width = view.clientWidth;
+    const w = width - 24;
+    const h = view.clientHeight - 24;
+    renderer.setSize(w, h);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+  camera.position.z = 18 - Number($('zoom').value);
+  renderer.render(scene, camera);
+  requestAnimationFrame(animate);
+}
+
+load('مغز');
+animate();
+</script>
+</body>
+</html>
