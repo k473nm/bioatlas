@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "bioatlas",
-  "short_name": "bioatlas",
-  "description": "BioAtlas — Interactive Biology Atlas",
+  "name": "زیست‌نگار | دانشنامهٔ زیست‌شناسی",
+  "short_name": "زیست‌نگار",
+  "description": "دانشنامهٔ تعاملی زیست‌شناسی با اطلس سه‌بعدی بدن، اندام‌ها و دستگاه‌های بدن انسان.",
   "lang": "fa",
   "dir": "rtl",
   "start_url": "./index.html",
