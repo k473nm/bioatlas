@@ -1,4 +1,4 @@
-const CACHE_NAME = "bioatlas-shell-v8";
+const CACHE_NAME = "bioatlas-shell-v9";
 const CORE = [
   "./",
   "./index.html",
@@ -11,26 +11,49 @@ const CORE = [
   "./assets/js/skeleton.js",
   "./assets/icons/icon.svg"
 ];
+
 self.addEventListener("install", event => {
-  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(CORE)).then(() => self.skipWaiting()));
+  event.waitUntil(
+    caches.open(CACHE_NAME)
+      .then(cache => cache.addAll(CORE.map(url => new Request(url, { cache: "reload" }))))
+      .then(() => self.skipWaiting())
+  );
 });
+
 self.addEventListener("activate", event => {
-  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key)))).then(() => self.clients.claim()));
+  event.waitUntil(
+    caches.keys()
+      .then(keys => Promise.all(keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key))))
+      .then(() => self.clients.claim())
+  );
 });
+
+function save(request, response) {
+  if (response.ok) {
+    const copy = response.clone();
+    caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+  }
+  return response;
+}
+
 self.addEventListener("fetch", event => {
   const request = event.request;
   if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) return;
-  event.respondWith(caches.match(request, { ignoreSearch: true }).then(cached => {
-    if (cached) return cached;
-    return fetch(request).then(response => {
-      if (response.ok) {
-        const copy = response.clone();
-        caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
-      }
-      return response;
-    }).catch(() => {
-      if (request.mode === "navigate") return caches.match("./index.html");
-      return Response.error();
-    });
-  }));
+
+  // Pages: network first, so updates show up; cache is the offline fallback
+  if (request.mode === "navigate") {
+    event.respondWith(
+      fetch(request.url, { cache: "no-cache" })
+        .then(response => save(request, response))
+        .catch(() => caches.match(request, { ignoreSearch: true })
+          .then(cached => cached || caches.match("./index.html")))
+    );
+    return;
+  }
+
+  // Other files: cache first
+  event.respondWith(
+    caches.match(request, { ignoreSearch: true })
+      .then(cached => cached || fetch(request).then(response => save(request, response)))
+  );
 });
