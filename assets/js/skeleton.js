@@ -116,7 +116,9 @@ $$(".filter-button").forEach(button=>button.addEventListener("click",()=>{filter
 renderGroups();
 
 const jointBox=$("#jointCards");
-DATA.joints.forEach((item,i)=>{const card=document.createElement("article");card.className="support-card";const number=document.createElement("span");number.className="support-icon";number.textContent=String(i+1).padStart(2,"0");const title=document.createElement("h3");title.textContent=item[0];const latin=document.createElement("small");latin.className="latin-label";latin.textContent=item[1];const example=document.createElement("b");example.textContent="نمونه";const exampleText=document.createElement("p");exampleText.textContent=item[2];const functionTitle=document.createElement("b");functionTitle.textContent="ویژگی حرکتی";const description=document.createElement("p");description.textContent=item[3];card.append(number,title,latin,example,exampleText,functionTitle,description);jointBox.append(card);});
+if(jointBox){
+ DATA.joints.forEach((item,i)=>{const card=document.createElement("article");card.className="support-card";const number=document.createElement("span");number.className="support-icon";number.textContent=String(i+1).padStart(2,"0");const title=document.createElement("h3");title.textContent=item[0];const latin=document.createElement("small");latin.className="latin-label";latin.textContent=item[1];const example=document.createElement("b");example.textContent="نمونه";const exampleText=document.createElement("p");exampleText.textContent=item[2];const functionTitle=document.createElement("b");functionTitle.textContent="ویژگی حرکتی";const description=document.createElement("p");description.textContent=item[3];card.append(number,title,latin,example,exampleText,functionTitle,description);jointBox.append(card);});
+}
 
 async function loadModel(){
  const stage=$("#skeletonStage");
