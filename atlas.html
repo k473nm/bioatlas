@@ -1,39 +1,108 @@
 <!doctype html>
-<html lang='fa' dir='rtl'>
+<html lang="fa" dir="rtl" data-theme="dark">
 <head>
-  <meta charset='utf-8'>
-  <meta name='viewport' content='width=device-width, initial-scale=1'>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07191b">
+  <meta name="description" content="اطلس تعاملی بدن انسان؛ کاوش سه‌بعدی اندام‌ها و ساختارهای زیستی با مدل‌های مرجع HuBMAP.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css?v=10">
+  <link rel="stylesheet" href="assets/css/atlas.css?v=1">
   <title>اطلس بدن | BioAtlas</title>
-  <style>
-    body { margin: 0; padding: 14px; background: linear-gradient(135deg, #07111f, #1b1844, #0d3038); color: #eef6ff; font: 15px/1.8 Vazirmatn, Tahoma, sans-serif; }
-    main { max-width: 900px; margin: auto; }
-    .glass { background: #ffffff12; border: 1px solid #ffffff30; border-radius: 22px; padding: 12px; margin-bottom: 12px; backdrop-filter: blur(16px); }
-    button { min-height: 44px; margin: 3px; padding: 0 14px; border: 1px solid #ffffff30; border-radius: 99px; background: #ffffff10; color: inherit; font: inherit; }
-    button.on { background: #2dd4bf; color: #06151b; font-weight: 700; }
-    #view { height: 55vh; padding: 0; overflow: hidden; touch-action: none; background: radial-gradient(#2a2e3a, #0c0e14); }
-    label { display: flex; align-items: center; gap: 10px; min-height: 40px; }
-    input[type='range'] { flex: 1; accent-color: #2dd4bf; }
-    #parts { max-height: 190px; overflow: auto; }
-    a { color: #9ff3e6; text-decoration: none; }
-  </style>
 </head>
-<body>
-<main>
-  <a href='./index.html'>← خانه</a>
-  <h1>اطلس بدن</h1>
-  <div class='glass' id='organs'></div>
-  <p id='status'></p>
-  <div class='glass' id='view'></div>
-  <div class='glass'>
-    <label>مرحلهٔ تشریح <input id='stage' type='range' min='0' value='0'></label>
-    <label>باز کردن اجزا <input id='explode' type='range' min='0' max='100' value='0'></label>
-    <label>بزرگ‌نمایی <input id='zoom' type='range' min='4' max='13' step='0.1' value='7'></label>
-    <label><input id='cut' type='checkbox'> برش نیمه</label>
-    <p id='info'>روی هر بخش بزنید تا نامش را ببینید.</p>
-    <div id='parts'></div>
-  </div>
-  <small>مدل‌ها: <a href='https://humanatlas.io/3d-reference-library'>HuBMAP Human Reference Atlas</a>، مجوز <a href='https://creativecommons.org/licenses/by/4.0/'>CC BY 4.0</a> (رنگ‌ها و نمایش تشریحی تغییر کرده‌اند).</small>
-</main>
+<body class="atlas-page">
+  <header class="site-header atlas-header">
+    <a class="brand" href="index.html" aria-label="BioAtlas، صفحهٔ اصلی">
+      <span class="brand-mark">B<span>+</span></span>
+      <span><strong>زیست‌نگار</strong><small>BIOLOGY INTERACTIVE ATLAS</small></span>
+    </a>
+    <nav class="main-nav" aria-label="ناوبری اصلی">
+      <a href="index.html">صفحهٔ اصلی</a>
+      <a href="anatomy.html">آناتومی</a>
+      <a href="skeleton.html">دستگاه اسکلتی</a>
+      <a class="active" href="atlas.html">اطلس بدن</a>
+    </nav>
+  </header>
+
+  <main class="atlas-main section-wrap">
+    <section class="atlas-intro">
+      <a class="back-link" href="index.html">← بازگشت به دانشنامه</a>
+      <span class="atlas-kicker">HUMAN REFERENCE ATLAS / 3D EXPLORER</span>
+      <h1>اطلس سه‌بعدی بدن</h1>
+      <p>یک اندام را انتخاب کن، مدل را از زاویه‌های مختلف ببین و اجزای تشکیل‌دهندهٔ آن را جداگانه بررسی کن.</p>
+      <div class="atlas-meta"><span>مدل‌های مرجع HuBMAP</span><span>کاوش تعاملی</span><span>راهنمای فارسی</span></div>
+    </section>
+
+    <section class="atlas-workspace" aria-label="کاوشگر سه‌بعدی اندام‌ها">
+      <div class="atlas-view-column">
+        <div class="atlas-panel atlas-organ-panel">
+          <div class="atlas-panel-heading">
+            <div><span class="atlas-kicker">01 / SELECT ORGAN</span><h2>انتخاب اندام</h2></div>
+            <span class="atlas-step">مرحلهٔ اول</span>
+          </div>
+          <div id="organs" class="atlas-organ-list" aria-label="فهرست اندام‌ها"></div>
+        </div>
+
+        <div class="atlas-panel atlas-model-panel">
+          <div class="atlas-panel-heading">
+            <div><span class="atlas-kicker">02 / 3D MODEL</span><h2>نمایش مدل</h2></div>
+            <span class="atlas-live"><i></i> محیط تعاملی</span>
+          </div>
+          <p id="status" class="atlas-status" role="status" aria-live="polite">در حال آماده‌سازی مدل…</p>
+          <div class="atlas-view-frame">
+            <div id="view" aria-label="مدل سه‌بعدی اندام انتخاب‌شده"></div>
+            <span class="atlas-view-hint">برای چرخاندن مدل، آن را بکشید</span>
+          </div>
+        </div>
+      </div>
+
+      <aside class="atlas-controls-column">
+        <div class="atlas-panel atlas-controls-panel">
+          <div class="atlas-panel-heading">
+            <div><span class="atlas-kicker">03 / MODEL CONTROLS</span><h2>کنترل و بررسی</h2></div>
+          </div>
+          <div class="atlas-control">
+            <div class="atlas-control-label"><label for="stage">مرحلهٔ تشریح</label><output id="stageValue">۰</output></div>
+            <input id="stage" type="range" min="0" value="0">
+            <small>بخش‌های ابتدایی فهرست را موقتاً محو کن.</small>
+          </div>
+          <div class="atlas-control">
+            <div class="atlas-control-label"><label for="explode">باز کردن اجزا</label><output id="explodeValue">۰٪</output></div>
+            <input id="explode" type="range" min="0" max="100" value="0">
+            <small>اجزای مدل را برای بررسی بهتر از هم فاصله بده.</small>
+          </div>
+          <div class="atlas-control">
+            <div class="atlas-control-label"><label for="zoom">بزرگ‌نمایی</label><output id="zoomValue">۷</output></div>
+            <input id="zoom" type="range" min="4" max="13" step="0.1" value="7">
+          </div>
+          <label class="atlas-check"><input id="cut" type="checkbox"><span>نمایش برش نیمه</span></label>
+          <p id="info" class="atlas-selection" aria-live="polite">روی یکی از بخش‌های مدل یا نام آن در فهرست بزن تا انتخاب شود.</p>
+        </div>
+
+        <div class="atlas-panel atlas-parts-panel">
+          <div class="atlas-panel-heading">
+            <div><span class="atlas-kicker">04 / STRUCTURE INDEX</span><h2>اجزای اندام</h2></div>
+          </div>
+          <p class="atlas-panel-note">با انتخاب هر بخش، جایگاه آن در مدل مشخص می‌شود.</p>
+          <div id="parts" class="atlas-parts-list"></div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="atlas-reference">
+      <div><span class="atlas-kicker">DATA & ATTRIBUTION</span><h2>دربارهٔ مدل‌ها</h2><p>مدل‌های سه‌بعدی از کتابخانهٔ مرجع اطلس بدن انسان دریافت می‌شوند. رنگ‌ها و نمایش تشریحی برای آموزش تنظیم شده‌اند.</p></div>
+      <div class="atlas-reference-links">
+        <a href="https://humanatlas.io/3d-reference-library" target="_blank" rel="noreferrer">HuBMAP Human Reference Atlas ↗</a>
+        <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">مجوز CC BY 4.0 ↗</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="atlas-footer"><div class="section-wrap"><span>© 2026 BioAtlas</span><a href="index.html">بازگشت به صفحهٔ اصلی ↑</a></div></footer>
 
 <script src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'></script>
 <script src='https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js'></script>
