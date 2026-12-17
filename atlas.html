@@ -410,5 +410,22 @@ function animate() {
 load('قلب');
 animate();
 </script>
+<script>
+  const atlasRanges = [
+    ["stage", "stageValue", value => Number(value).toLocaleString("fa")],
+    ["explode", "explodeValue", value => `${Number(value).toLocaleString("fa")}٪`],
+    ["zoom", "zoomValue", value => Number(value).toLocaleString("fa", { maximumFractionDigits: 1 })]
+  ];
+  atlasRanges.forEach(([inputId, outputId, format]) => {
+    const input = document.getElementById(inputId);
+    const output = document.getElementById(outputId);
+    const sync = () => { output.value = format(input.value); output.textContent = format(input.value); };
+    input.addEventListener("input", sync);
+    sync();
+  });
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+  }
+</script>
 </body>
 </html>
