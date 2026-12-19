@@ -1,4 +1,4 @@
-const CACHE_NAME = "bioatlas-shell-v15";
+const CACHE_NAME = "bioatlas-shell-v16";
 const CORE = [
   "./",
   "./index.html",
@@ -12,6 +12,7 @@ const CORE = [
   "./assets/css/atlas.css?v=1",
   "./assets/js/app.js",
   "./assets/js/ux.js",
+  "./assets/js/atlas-pro.js",
   "./assets/js/skeleton.js",
   "./assets/icons/icon.svg"
 ];
