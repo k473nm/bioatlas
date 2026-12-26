@@ -45,6 +45,14 @@
       const clone = Object.assign({}, data, { facts: (data.facts || []).slice(0, 1).concat((data.facts || []).slice(2)) });
       // keep all facts; BioEnhance.buildDetail renders facts list
       window.BioEnhance.buildDetail(data, info);
+      if (name === "پوست") {
+        const link = document.createElement("a");
+        link.className = "bio-btn";
+        link.href = "skin-histology.html";
+        link.textContent = "مشاهدهٔ برش میکروسکوپی پوست →";
+        link.style.marginTop = "8px";
+        info.append(link);
+      }
       // move the bio-extra before nothing; actions and source are added by BioEnhance.select
       window.dispatchEvent(new CustomEvent("bio:select", { detail: { t: "organ", id: name, title: name, sub: "اطلس بدن · " + (data.en || ""), href: "atlas.html?organ=" + encodeURIComponent(name), data, anchor: info } }));
     }
