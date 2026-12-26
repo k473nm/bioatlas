@@ -1,5 +1,5 @@
-const CACHE_NAME = "bioatlas-shell-v18";
-const RUNTIME_NAME = "bioatlas-runtime-v18";
+const CACHE_NAME = "bioatlas-shell-v19";
+const RUNTIME_NAME = "bioatlas-runtime-v19";
 const RUNTIME_MAX = 60;
 const CORE = [
   "./",
