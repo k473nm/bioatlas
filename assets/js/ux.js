@@ -1,9 +1,44 @@
 // BioAtlas UX layer: shared behavior for every page.
 // It only adds things (header state, tab bar, progress, reveal), so nothing existing is replaced.
+// It also loads the deep anatomy data, bio-enhance and page specific enhancements.
 
 (() => {
   const page = location.pathname.split('/').pop() || 'index.html';
   const header = document.querySelector('.site-header');
+
+  /* ---------- Load deep data + enhancements ---------- */
+  if (!window.__bioBoot) {
+    window.__bioBoot = true;
+    if (!document.querySelector('link[href*="bio-enhance.css"]')) {
+      const css = document.createElement('link');
+      css.rel = 'stylesheet';
+      css.href = 'assets/css/bio-enhance.css?v=1';
+      document.head.append(css);
+    }
+    const load = (src) => new Promise((resolve) => {
+      const s = document.createElement('script');
+      s.src = src;
+      s.async = false;
+      s.onload = resolve;
+      s.onerror = resolve;
+      document.head.append(s);
+    });
+    (async () => {
+      if (!window.BIO_DATA) await load('assets/js/bio-data.js?v=1');
+      if (!window.BIO_DATA || !window.BIO_DATA.structures || !window.BIO_DATA.structures.skull) await load('assets/js/bio-data2.js?v=1');
+      try {
+        const S = window.BIO_DATA.structures;
+        if (S.teeth) S.teeth.d = S.teeth.d.replace(/membantu/g, 'کمک به');
+        if (S.hip) S.hip.s = S.hip.s.replace(/گلوتئال/g, 'سرینی');
+      } catch (e) { /* ignore */ }
+      if (!window.BIO_ORGANS) await load('assets/js/bio-organs.js?v=1');
+      if (!window.BioEnhance) await load('assets/js/bio-enhance.js?v=1');
+      if (page === 'atlas.html') {
+        await load('assets/js/atlas-organs-boot.js?v=1');
+        if (!document.querySelector('script[src*="atlas-enhance.js"]')) await load('assets/js/atlas-enhance.js?v=1');
+      }
+    })();
+  }
 
   /* Reading progress bar */
   const bar = document.createElement('div');
@@ -47,7 +82,7 @@
     ['index.html', 'خانه', icon('<path d="M3 11 12 3l9 8M5 9.5V21h14V9.5M10 21v-6h4v6"/>')],
     ['anatomy.html', 'آناتومی', icon('<circle cx="12" cy="5" r="2.5"/><path d="M12 8v7M8 11l4-1 4 1M9 21l3-6 3 6"/>')],
     ['skeleton.html', 'اسکلت', icon('<path d="M7 7a2 2 0 1 1 3-1.7L18 13.5a2 2 0 1 1 1.7 3 2 2 0 1 1-3 1.7L8.5 10A2 2 0 1 1 7 7z"/>')],
-    ['atlas.html', 'اطلس', icon('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>')]
+    ['atlas.html', 'اطلس', icon('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 14 0 18M12 3c-3 3-3 14 0 18"/>')]
   ];
 
   const tabs = document.createElement('nav');
