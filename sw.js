@@ -1,5 +1,5 @@
-const CACHE_NAME = "bioatlas-shell-v19";
-const RUNTIME_NAME = "bioatlas-runtime-v19";
+const CACHE_NAME = "bioatlas-shell-v20";
+const RUNTIME_NAME = "bioatlas-runtime-v20";
 const RUNTIME_MAX = 60;
 const CORE = [
   "./",
@@ -7,7 +7,6 @@ const CORE = [
   "./anatomy.html",
   "./skeleton.html",
   "./atlas.html",
-  "./skin-histology.html",
   "./manifest.webmanifest",
   "./assets/css/style.css?v=10",
   "./assets/css/ux.css",
