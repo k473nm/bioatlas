@@ -191,7 +191,7 @@
     const sys = D.systems || {};
     Object.keys(S).forEach((k) => { const s = S[k]; list.push({ label: s.fa, sub: (s.en || "") + (sys[s.sys] ? " · " + sys[s.sys] : ""), href: "anatomy.html?part=" + k, type: "structure", key: k, hay: norm(s.fa + " " + (s.en || "") + " " + (sys[s.sys] || "") + " " + (s.d || "")) }); });
     Object.keys(O).forEach((k) => { const o = O[k]; list.push({ label: k, sub: "اطلس بدن · " + (o.en || ""), href: "atlas.html?organ=" + encodeURIComponent(k), type: "organ", hay: norm(k + " " + (o.en || "") + " " + (o.d || "")) }); });
-    [["صفحهٔ اصلی", "index.html", "خانه، بخش‌ها و منابع"], ["دانشنامهٔ آناتومی سه‌بعدی", "anatomy.html", "مدل بدن، لایه‌ها و ساختارها"], ["اطلس دستگاه اسکلتی", "skeleton.html", "استخوان‌ها، مفصل‌ها و ماهیچه‌ها"], ["اطلس سه‌بعدی بدن", "atlas.html", "۱۹ اندام با مدل سه‌بعدی"], ["مفصل‌ها", "skeleton.html#boneExplorer", "انواع مفصل و حرکت"], ["ماهیچه‌ها و حرکت", "skeleton.html#muscles", "ماهیچه‌های اسکلتی"], ["منابع و اعتبار علمی", "index.html#sources", "Open Anatomy 3D و HuBMAP"]].forEach(([label, href, sub]) => list.push({ label, sub, href, type: "page", hay: norm(label + " " + sub) }));
+    [["صفحهٔ اصلی", "index.html", "خانه، بخش‌ها و منابع"], ["دانشنامهٔ آناتومی سه‌بعدی", "anatomy.html", "مدل بدن، لایه‌ها و ساختارها"], ["اطلس دستگاه اسکلتی", "skeleton.html", "استخوان‌ها، مفصل‌ها و ماهیچه‌ها"], ["اطلس سه‌بعدی بدن", "atlas.html", "۱۸ اندام با مدل سه‌بعدی"], ["مفصل‌ها", "skeleton.html#boneExplorer", "انواع مفصل و حرکت"], ["ماهیچه‌ها و حرکت", "skeleton.html#muscles", "ماهیچه‌های اسکلتی"], ["منابع و اعتبار علمی", "index.html#sources", "Open Anatomy 3D و HuBMAP"]].forEach(([label, href, sub]) => list.push({ label, sub, href, type: "page", hay: norm(label + " " + sub) }));
     [["استخوان ران", "femur"], ["استخوان بازو", "humerus"], ["استخوان پیشانی", "frontal"], ["فک پایین", "mandible"], ["ترقوه", "clavicle"], ["کتف", "scapula"], ["جناغ سینه", "sternum"], ["مهره‌های گردنی", "cervical"], ["مهره‌های کمری", "lumbar"], ["دنده‌ها", "ribs"], ["لگن", "pelvis"], ["درشت‌نی", "tibia"], ["نازک‌نی", "fibula"], ["کشکک زانو", "patella"]].forEach(([fa, en]) => list.push({ label: fa, sub: en + " · دستگاه اسکلتی", href: "skeleton.html?bone=" + encodeURIComponent(fa), type: "bone", hay: norm(fa + " " + en) }));
     searchItems = list;
     return list;
@@ -290,13 +290,13 @@
   const TOURS = {
     "anatomy.html": [
       { sel: ".lab-page-intro", title: "۱. دانشنامهٔ آناتومی", text: "اینجا می‌توانی بدن را با مدل سه‌بعدی ببینی. در چند قدم یاد می‌گیری چطور از آن استفاده کنی." },
-      { sel: ".layer-list", title: "۲. لایه‌های بدن", text: "هر لایه را روشن یا خاموش کن. برای دیدن اندام‌های داخلی، پوست و عضلات را خاموش کن.", act: () => { setLayer("skin", false); setLayer("muscles", false); setLayer("organs", true); } },
+      { sel: ".layer-list", title: "۲. لایه‌های بدن", text: "هر لایه را روشن یا خاموش کن. برای دیدن اندام‌های داخلی، عضلات را خاموش کن.", act: () => { setLayer("skin", false); setLayer("muscles", false); setLayer("organs", true); } },
       { sel: "#structureSearch", title: "۳. جست‌وجوی ساختار", text: "نام هر ساختار را با فارسی یا انگلیسی بنویس تا سریع پیدایش کنی و پروندهٔ کاملش را ببینی." },
       { sel: "#viewerStage", title: "۴. کنترل مدل", text: "با کشیدن بچرخان، با دو انگشت یا چرخ ماوس بزرگ‌نمایی کن و روی هر بخش بزن تا انتخاب شود. کلیدهای جهت‌نما هم مدل را می‌چرخانند.", act: () => { setLayer("muscles", true); } },
       { sel: "#detailTitle", title: "۵. پروندهٔ ساختار", text: "تعریف، ساختار، عملکرد، نکات کلیدی و نکتهٔ بالینی هر ساختار اینجا نمایش داده می‌شود. می‌توانی آن را نشان کنی یا با ساختار دیگری مقایسه کنی." }
     ],
     "atlas.html": [
-      { sel: "#organs", title: "۱. انتخاب اندام", text: "بین ۱۹ اندام از مغز و قلب تا پوست و رحم یکی را انتخاب کن." },
+      { sel: "#organs", title: "۱. انتخاب اندام", text: "بین ۱۸ اندام از مغز و قلب تا رحم یکی را انتخاب کن." },
       { sel: ".atlas-view-frame", title: "۲. مدل سه‌بعدی", text: "مدل را بچرخان، بزرگ‌نمایی کن و روی هر جز بزن تا نامش را ببینی. با ابزارهای گوشهٔ مدل تصویر ذخیره کن یا تمام‌صفحه بگیر." },
       { sel: "#stage", title: "۳. مرحلهٔ تشریح", text: "با این لغزنده می‌توانی بخش‌ها را محو کنی تا لایه‌های عمقی‌تر را ببینی." },
       { sel: "#parts", title: "۴. فهرست اجزا", text: "فهرست همهٔ اجزای اندام را ببین، جست‌وجو کن یا با دکمهٔ جدا کردن یک جزء را تنها بررسی کن." },
